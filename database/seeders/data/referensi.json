@@ -1,0 +1,77 @@
+{
+    "kategori_iq": [
+        {"kode": "IDF", "label": "Intellectual deficient", "batas_bawah": 0, "batas_atas": 69, "keterangan": null},
+        {"kode": "BDL", "label": "Borderline", "batas_bawah": 70, "batas_atas": 79, "keterangan": "Kurang"},
+        {"kode": "BAR", "label": "Di bawah rata-rata", "batas_bawah": 80, "batas_atas": 89, "keterangan": "Sedang"},
+        {"kode": "RAT", "label": "Rata - rata", "batas_bawah": 90, "batas_atas": 109, "keterangan": "Baik"},
+        {"kode": "DAR", "label": "Di atas rata-rata", "batas_bawah": 110, "batas_atas": 119, "keterangan": null},
+        {"kode": "SUP", "label": "Superior", "batas_bawah": 120, "batas_atas": 129, "keterangan": null},
+        {"kode": "SSP", "label": "Sangat superior", "batas_bawah": 130, "batas_atas": null, "keterangan": "Baik Sekali"}
+    ],
+    "kategori_epps": [
+        {"kode": "SR", "label": "Sangat Rendah", "batas_bawah": 0, "batas_atas": 3, "skala_normal": 1, "skala_tengah": 2},
+        {"kode": "R", "label": "Rendah", "batas_bawah": 4, "batas_atas": 16, "skala_normal": 2, "skala_tengah": 3},
+        {"kode": "C", "label": "Sedang", "batas_bawah": 17, "batas_atas": 84, "skala_normal": 3, "skala_tengah": 4},
+        {"kode": "T", "label": "Tinggi", "batas_bawah": 85, "batas_atas": 96, "skala_normal": 4, "skala_tengah": 3},
+        {"kode": "ST", "label": "Sangat Tinggi", "batas_bawah": 97, "batas_atas": 100, "skala_normal": 5, "skala_tengah": 2}
+    ],
+    "epps_variabel": [
+        {"kode": "ach", "nama": "Achievement", "jenis_skala": "normal"},
+        {"kode": "def", "nama": "Deference", "jenis_skala": "tengah"},
+        {"kode": "ord", "nama": "Order", "jenis_skala": "normal"},
+        {"kode": "exh", "nama": "Exhibition", "jenis_skala": "tengah"},
+        {"kode": "aut", "nama": "Autonomy", "jenis_skala": "normal"},
+        {"kode": "aff", "nama": "Affiliation", "jenis_skala": "normal"},
+        {"kode": "int", "nama": "Intraception", "jenis_skala": "normal"},
+        {"kode": "suc", "nama": "Succorance", "jenis_skala": "tengah"},
+        {"kode": "dom", "nama": "Dominance", "jenis_skala": "tengah"},
+        {"kode": "aba", "nama": "Abasement", "jenis_skala": "normal"},
+        {"kode": "nur", "nama": "Nurturance", "jenis_skala": "normal"},
+        {"kode": "chg", "nama": "Change", "jenis_skala": "tengah"},
+        {"kode": "end", "nama": "Endurance", "jenis_skala": "normal"},
+        {"kode": "het", "nama": "Heterosexual", "jenis_skala": "tengah"},
+        {"kode": "agg", "nama": "Aggression", "jenis_skala": "tengah"}
+    ],
+    "gaya_belajar": [
+        {
+            "kode": "visual",
+            "judul": "Visual",
+            "gambaran": "Tipe yang berfokus pada indera penglihatan. Tipe ini perlu melihat sesuatu secara visual, baik dari tulisan gambar maupun warna agar mudah dimengerti dan memahami",
+            "karakteristik": "Ananda akan lebih mudah mengingat instruksi atau informasi dari yang dilihat daripada yang didengar\nAnanda lebih mudah memahami ketika membaca sendiri daripada dibacakan\nAnanda cenderung memperhatikan atau mencermati  gerakan dan bibir guru yang mengajar serta bagaimana sikap guru\nAnanda cenderung menggunakan gerakan tubuhnya untuk mengekspresikan atau mengganti sebuah kata saat mengungkapkan sesuatu\nAnanda cenderung tetap dapat fokus belajar dalam keadaan yang gaduh/ ramai",
+            "saran": null
+        },
+        {
+            "kode": "auditori",
+            "judul": "Auditori",
+            "gambaran": "Tipe yang mengandalkan pendengaran sebagai penerima informasi saat memahami suatu konsep. Biasanya tipe ini paling peka dan ingat dari apa yang didengar",
+            "karakteristik": "Ananda mampu mengingat dengan baik saat guru memberikan penjelasan materi\nAnanda bersuara ketika membaca atau terdengar oleh diri sendiri\nKonsentrasi ananda dapat mudah teralihkan saat ada kegaduhan\nAnanda mudah menirukan nada-nada dan irama",
+            "saran": "Ananda dapat membaca materi dengan suara yang minimal didengar oleh diri sendiri atau suara yang keras\nAnanda dapat membaca materi lalu meringkas dengan lisan sekaligus direkam untuk selanjutnya didengarkan kembali dan dipahami\nAnanda dapat belajar dengan mendengarkan rekaman penjelasan konsep tertentu"
+        },
+        {
+            "kode": "kinestetik",
+            "judul": "Kinestetik",
+            "gambaran": "Tipe yang lebih banyak menggunakan gerakan (motorik) dalam gaya belajarnya",
+            "karakteristik": "Ananda lebih mudah menghafal atau belajar dengan cara bergerak atau berjalan-jalan\nAnanda dapat lebih mudah mengingat dengan baik jika secara fisik terlibat aktif dalam proses belajar\nAnanda senang mempergunakan objek nyata sebagai alat bantu dalam belajar\nAnanda cenderung bermain dengan benda sekitar sambil mendengarkan atau mengerjakan sesuatu",
+            "saran": "Menyediakan ruang yang cukup untuk ananda bergerak saat belajar\nMembuat contoh untuk memudahkan ananda dalam mengingat konsep\nAnanda dapat belajar dengan menggunakan benda-benda/ alat bantu visual/ peraga/ media untuk mengilustrasikan ide"
+        }
+    ],
+    "minat_riasec": [
+        {"kode": "R", "judul": "Realistic", "gambaran": null, "karakteristik": null, "saran": null},
+        {"kode": "I", "judul": "Investigative", "gambaran": "Sangat berorientasi terhadap tugas, memiliki ketertarikan terhadap kegiatan penyelidikan dan sains, biasanya dideskripsikan sebagai pribadi yang mandiri, analitis, dan intelek, kemungkinan mengalihkan kepemimpinan kepada orang lain.", "karakteristik": null, "saran": null},
+        {"kode": "A", "judul": "Artistic", "gambaran": "Lebih menyukai ekspresi diri lewat seni, biasanya dideskripsikan sebagai imajinatif, instrospektif, dan mandiri, menghargai keindahan dan kreasi seni.", "karakteristik": null, "saran": null},
+        {"kode": "S", "judul": "Social", "gambaran": "Lebih menyukai interaksi sosial dan memiliki keterampilan komunikasi yang baik, memiliki perhatian terhadap masalah sosial, berorientasi terhadap pelayanan komunitas, dan pada kegiatan-kegiatan edukatif", "karakteristik": null, "saran": null},
+        {"kode": "E", "judul": "Enterprising", "gambaran": null, "karakteristik": null, "saran": null},
+        {"kode": "C", "judul": "Conventional", "gambaran": "Biasanya dideskripsikan sebagai seseorang yang praktis, memiliki kontrol diri yang baik dan cenderung konservatif, lebih menyukai tugas-tugas terstruktur dan tersistem seperti pengolahan data.", "karakteristik": null, "saran": null}
+    ],
+    "psikolog_dummy": [
+        {"nama": "Psikolog Dummy 1, S.Psi., M.Psi., Psikolog", "sipp": "SIPP-DUMMY-001"},
+        {"nama": "Psikolog Dummy 2, S.Psi., M.Psi., Psikolog", "sipp": "SIPP-DUMMY-002"},
+        {"nama": "Psikolog Dummy 3, S.Psi., M.Psi., Psikolog", "sipp": "SIPP-DUMMY-003"},
+        {"nama": "Psikolog Dummy 4, S.Psi., M.Psi., Psikolog", "sipp": "SIPP-DUMMY-004"},
+        {"nama": "Psikolog Dummy 5, S.Psi., M.Psi., Psikolog", "sipp": null},
+        {"nama": "Psikolog Dummy 6, S.Psi., M.Psi., Psikolog", "sipp": null},
+        {"nama": "Psikolog Dummy 7, S.Psi., M.Psi., Psikolog", "sipp": null},
+        {"nama": "Psikolog Dummy 8, S.Psi., M.Psi., Psikolog", "sipp": "SIPP-DUMMY-008"},
+        {"nama": "Psikolog Dummy 9, S.Psi., M.Psi., Psikolog", "sipp": null}
+    ]
+}

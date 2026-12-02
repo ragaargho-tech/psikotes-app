@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panel Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f8f8fb;--card:#fff;--text:#495057;--head:#32394e;--muted:#74788d;--line:#eff2f7;--th:#f6f8fb;--side:#2a3042;--st:#a6b0cf;--pri:#556ee6;--ok:#34c38f;--warn:#f1b44c;--bad:#f46a6a;--soft:#ccd3f8;--sh:0 .75rem 1.5rem rgba(18,38,63,.03);--top:70px;--sw:250px;--sc:70px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f2330;--card:#2a2f40;--text:#c9cee0;--head:#eef0f8;--muted:#939bb0;--line:#363c50;--th:#323850;--side:#1a1e2b;--soft:#3a4370;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f2330;--card:#2a2f40;--text:#c9cee0;--head:#eef0f8;--muted:#939bb0;--line:#363c50;--th:#323850;--side:#1a1e2b;--soft:#3a4370;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 "Poppins","Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}a{color:inherit;text-decoration:none}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side{position:fixed;inset:0 auto 0 0;width:var(--sw);background:var(--side);z-index:30;transition:width .25s,transform .25s;overflow:hidden auto;padding-top:env(safe-area-inset-top,0px)}
+.logo{height:var(--top);display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:600;font-size:20px;letter-spacing:.03em}
+.logo b{width:26px;height:26px;border-radius:6px;background:var(--pri);display:grid;place-items:center;font-size:14px}
+.menu{list-style:none;margin:0;padding:10px 0 24px}
+.ttl{padding:12px 20px;font-size:11px;letter-spacing:.07em;color:#7b8190;font-weight:600;white-space:nowrap}
+.menu a,.st{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;color:var(--st);white-space:nowrap;transition:color .15s;text-align:left;font-size:13.5px}
+.menu a:hover,.st:hover,.menu .on>.st{color:#fff}
+.car{margin-left:auto;width:12px!important;height:12px!important;transition:transform .2s}
+.open>.st .car{transform:rotate(180deg)}
+.sub{list-style:none;margin:0;padding:0;max-height:0;overflow:hidden;transition:max-height .25s}
+.sub a{padding:6px 20px 6px 56px;font-size:13px;color:#79829b}.sub .cur{color:#fff;font-weight:500}
+.main{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column;transition:margin .25s}
+.top{position:sticky;top:env(safe-area-inset-top,0px);height:var(--top);background:var(--card);box-shadow:0 .75rem 1.5rem rgba(18,38,63,.03);display:flex;align-items:center;gap:6px;padding:0 20px 0 14px;z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:21}
+.ib{min-width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--muted);transition:background .15s}
+.ib:hover{background:var(--bg)}
+.dot{position:absolute;top:2px;right:2px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;min-width:16px;height:16px;line-height:16px}
+.search{flex:0 1 300px;position:relative;margin:0 10px 0 4px}
+.search input{width:100%;height:38px;border:0;border-radius:30px;background:var(--bg);padding:0 14px 0 40px;color:var(--text);font:inherit}
+.search svg{position:absolute;left:14px;top:10px;width:16px;height:16px;color:var(--muted)}
+.sp{flex:1}.dd{position:relative}
+.pan{position:absolute;right:0;top:50px;min-width:220px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:6px;opacity:0;visibility:hidden;transform:translateY(8px);transition:.18s;border:1px solid var(--line);text-align:left;z-index:5}
+.pan.l{left:0;right:auto}.dd.show .pan{opacity:1;visibility:visible;transform:none}
+.pan h4{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--head)}
+.pan a{display:block;padding:9px 16px}.pan a:hover{background:var(--bg)}.pan small{display:block;color:var(--muted)}
+.flag{width:24px;height:16px;border-radius:2px;background:linear-gradient(#e63946 0 50%,#fff 50%);border:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:8px;padding:0 10px;height:40px;border-radius:20px;color:var(--head);font-weight:500}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#556ee6,#34c38f);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.page{padding:24px;flex:1}
+.pt{display:flex;justify-content:space-between;align-items:center;margin:0 0 24px;flex-wrap:wrap;gap:6px}
+.pt h1{margin:0;font-size:15px;font-weight:600;text-transform:uppercase;color:var(--head)}
+.crumb{color:var(--muted)}.crumb a{color:var(--head)}
+.g{display:grid;gap:24px;grid-template-columns:repeat(12,1fr);align-items:start;margin-bottom:24px}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card{background:var(--card);border-radius:4px;box-shadow:var(--sh);padding:20px;min-width:0}
+.card h2{margin:0 0 18px;font-size:15px;font-weight:600;color:var(--head)}
+.hero{padding:0;overflow:hidden}
+.hh{background:var(--soft);height:132px;padding:12px 16px;position:relative}
+.hh h3{margin:0;font-size:17px;font-weight:500;color:var(--pri)}.hh p{margin:0;color:var(--pri)}
+.hh svg{position:absolute;right:10px;bottom:0;width:190px}
+.hb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 20px 20px}
+.hb .av{width:70px;height:70px;font-size:22px;margin:-36px 0 8px;border:4px solid var(--card);position:relative}
+.hb h5{margin:0;font-size:14.5px;color:var(--head)}.hb p{margin:0;color:var(--muted)}
+.hb .n{font-size:15px;color:var(--head);font-weight:500;padding-top:22px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:3px;background:var(--pri);color:#fff;font-size:12px;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.95)}.btn.pill{border-radius:20px;padding:4px 12px}
+.btn svg{width:11px;height:11px}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:20px}
+.stat p{margin:0 0 14px}.stat h4{margin:0;font-size:18px;font-weight:500;color:var(--head)}
+.ci{width:48px;height:48px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+.rg{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big{font-size:22px;font-weight:500;color:var(--head);margin:6px 0 4px}
+.up{color:var(--ok)}
+.tg{display:flex;gap:6px}.tg button{padding:6px 14px;border-radius:3px;font-weight:500;color:var(--head);transition:.15s}.tg .on{background:var(--pri);color:#fff}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.hd h2{margin:0}
+svg text{fill:var(--muted);font:11px "Poppins",sans-serif}
+.bar{transition:opacity .15s}.bar:hover{opacity:.75}
+.leg{display:flex;justify-content:center;gap:12px;font-size:12px}.leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.ctr{text-align:center}
+.round{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;background:var(--soft);color:var(--pri);font-weight:600;font-size:20px}
+.soc{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:26px}
+.soc .round{width:34px;height:34px;font-size:13px;margin:0 auto 10px;color:#fff}
+.tl{list-style:none;margin:0 0 16px;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:8px;top:14px;bottom:14px;border-left:2px dashed var(--line)}
+.tl li{display:flex;gap:12px;padding:12px 0;position:relative;align-items:flex-start}
+.tl .d{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);background:var(--card);flex:none;margin-top:2px}
+.tl li:hover .d{border-color:var(--pri);background:var(--pri)}
+.tl b{color:var(--head);font-weight:500;white-space:nowrap}
+.city{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.city b{font-size:15px;color:var(--head);font-weight:500}.city u{height:4px;border-radius:2px;display:block;text-decoration:none}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+th{background:var(--th);text-align:left;font-weight:600;color:var(--head);padding:12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tr:hover td{background:var(--bg)}
+td.o{font-weight:600;color:var(--head)}
+.bd{padding:1px 6px;border-radius:3px;font-size:11px;font-weight:500}
+.bd.ok{background:rgba(52,195,143,.18);color:var(--ok)}.bd.wa{background:rgba(241,180,76,.2);color:#c58a1f}.bd.ba{background:rgba(244,106,106,.18);color:var(--bad)}
+input[type=checkbox]{width:14px;height:14px;accent-color:var(--pri)}
+.ft{padding:20px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;background:var(--th);color:var(--muted)}
+.toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--side);color:#fff;padding:12px 18px;border-radius:6px;transform:translateY(80px);opacity:0;transition:.25s;z-index:50}
+.toast.show{transform:none;opacity:1}
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+@media (min-width:992px){.coll .side{width:var(--sc)}.coll .main{margin-left:var(--sc)}.coll .logo span,.coll .ttl,.coll .tx,.coll .car,.coll .sub{display:none}.coll .menu a,.coll .st{padding:14px 26px}}
+@media (max-width:1199px){.c4,.c8{grid-column:span 12}.g>.c4.r2{grid-column:span 6}}
+@media (max-width:991px){.side{transform:translateX(-100%);width:var(--sw)!important}.main{margin-left:0!important}.nav-open .side{transform:none}.nav-open .mask{display:block}}
+@media (max-width:640px){.st3{grid-template-columns:1fr}.g>.c4.r2{grid-column:span 12}.page{padding:16px}.who span,.mega,.search{display:none}.hb{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="ic-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="ic-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M17 14v6M14 17h6"/></symbol>
+<symbol id="ic-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="ic-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+<symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4zM10 20v-6h4v6"/></symbol>
+<symbol id="ic-box" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="ic-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="ic-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m9 13 2 2 4-4"/></symbol>
+<symbol id="ic-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01"/></symbol>
+<symbol id="ic-arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="ic-pin" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M12 9v9M5 14c0 3 3 5 7 5s7-2 7-5"/></symbol>
+</defs></svg>
+<aside class="side" id="side">
+ <div class="logo"><b>P</b><span>PANEL</span></div>
+ <ul class="menu" id="menu">
+  <li class="ttl">MENU</li>
+  <li class="open on"><button class="st"><svg class="i"><use href="#ic-home"/></svg><span class="tx">Dashboard</span><svg class="i car"><use href="#ic-up"/></svg></button>
+   <ul class="sub"><li><a class="cur" href="#default">Default</a></li><li><a href="#saas">Penjualan</a></li><li><a href="#crypto">Keuangan</a></li><li><a href="#blog">Konten</a></li><li><a href="#job">Pekerjaan</a></li></ul></li>
+  <li class="ttl">APLIKASI</li>
+  <li><a href="#cal"><svg class="i"><use href="#ic-box"/></svg><span class="tx">Kalender</span></a></li>
+  <li><a href="#chat"><svg class="i"><use href="#ic-chat"/></svg><span class="tx">Obrolan</span></a></li>
+  <li><a href="#file"><svg class="i"><use href="#ic-doc"/></svg><span class="tx">Berkas</span></a></li>
+  <li><button class="st"><svg class="i"><use href="#ic-case"/></svg><span class="tx">E-commerce</span><svg class="i car"><use href="#ic-chev"/></svg></button><ul class="sub"><li><a href="#p">Produk</a></li><li><a href="#o">Pesanan</a></li><li><a href="#c">Pelanggan</a></li></ul></li>
+  <li><button class="st"><svg class="i"><use href="#ic-mail"/></svg><span class="tx">Email</span><svg class="i car"><use href="#ic-chev"/></svg></button><ul class="sub"><li><a href="#in">Kotak masuk</a></li><li><a href="#wr">Tulis email</a></li></ul></li>
+  <li><button class="st"><svg class="i"><use href="#ic-doc"/></svg><span class="tx">Faktur</span><svg class="i car"><use href="#ic-chev"/></svg></button><ul class="sub"><li><a href="#il">Daftar faktur</a></li><li><a href="#id">Detail faktur</a></li></ul></li>
+  <li><button class="st"><svg class="i"><use href="#ic-case"/></svg><span class="tx">Proyek</span><svg class="i car"><use href="#ic-chev"/></svg></button><ul class="sub"><li><a href="#pl">Daftar proyek</a></li><li><a href="#pc">Buat proyek</a></li></ul></li>
+  <li><button class="st"><svg class="i"><use href="#ic-check"/></svg><span class="tx">Tugas</span><svg class="i car"><use href="#ic-chev"/></svg></button><ul class="sub"><li><a href="#tl">Daftar tugas</a></li><li><a href="#tk">Papan kanban</a></li></ul></li>
+ </ul>
+</aside>
+<div class="mask" id="mask"></div>
+<div class="main">
+ <header class="top">
+  <button class="ib" id="tog" aria-label="Buka menu"><svg class="i"><use href="#ic-menu"/></svg></button>
+  <div class="search"><svg class="i"><use href="#ic-search"/></svg><input placeholder="Cari…" aria-label="Cari"></div>
+  <div class="dd mega"><button class="who" data-dd style="color:var(--text);font-weight:400">Menu besar <svg class="i" style="width:12px;height:12px"><use href="#ic-chev"/></svg></button>
+   <div class="pan l"><a href="#m1">Laporan harian</a><a href="#m2">Laporan bulanan</a><a href="#m3">Ekspor data</a></div></div>
+  <div class="sp"></div>
+  <div class="dd"><button class="ib" data-dd aria-label="Bahasa"><span class="flag"></span></button><div class="pan"><a href="#id">Indonesia</a><a href="#en">English</a></div></div>
+  <div class="dd"><button class="ib" data-dd aria-label="Pintasan"><svg class="i"><use href="#ic-grid"/></svg></button><div class="pan"><a href="#s1">Tambah pesanan</a><a href="#s2">Tambah pelanggan</a><a href="#s3">Buat faktur</a></div></div>
+  <button class="ib" id="full" aria-label="Layar penuh"><svg class="i"><use href="#ic-full"/></svg></button>
+  <div class="dd"><button class="ib" data-dd aria-label="Notifikasi"><svg class="i"><use href="#ic-bell"/></svg><span class="dot">3</span></button>
+   <div class="pan" style="width:290px"><h4>Notifikasi</h4><a href="#n1">Pesanan #SK2545 menunggu konfirmasi<small>3 menit lalu</small></a><a href="#n2">Stok hampir habis<small>1 jam lalu</small></a><a href="#n3">Operator baru ditambahkan<small>Kemarin</small></a></div></div>
+  <div class="dd"><button class="who" data-dd><span class="av">AD</span><span>admin</span><svg class="i" style="width:12px;height:12px"><use href="#ic-chev"/></svg></button>
+   <div class="pan"><a href="#profil">Profil</a><a href="#set">Pengaturan</a><a href="#out" style="color:var(--bad)">Keluar</a></div></div>
+  <button class="ib" id="theme" aria-label="Ganti tema"><svg class="i"><use href="#ic-gear"/></svg></button>
+ </header>
+ <main class="page">
+  <div class="pt"><h1>Dashboard</h1><div class="crumb"><a href="#d">Dashboard</a> / Default</div></div>
+  <div class="g">
+   <div class="col c4">
+    <div class="card hero"><div class="hh"><h3>Selamat datang!</h3><p>Dashboard operator</p>
+     <svg viewBox="0 0 190 100" aria-hidden="true"><rect x="20" y="30" width="70" height="46" rx="3" fill="#8e9cf0"/><rect x="26" y="36" width="58" height="34" fill="#dfe4fd"/><rect x="50" y="76" width="10" height="14" fill="#8e9cf0"/><rect x="10" y="92" width="170" height="3" fill="#fff"/><circle cx="125" cy="48" r="12" fill="#f3c9a8"/><path d="M110 92c0-22 10-30 15-30s15 8 15 30z" fill="#e87b6a"/><path d="M10 92V66m0 0c-6-4-8-12-4-18 6 2 8 12 4 18z" fill="none" stroke="#5aa987" stroke-width="3"/></svg></div>
+     <div class="hb"><div><div class="av">HP</div><h5>Henry Price</h5><p>Supervisor</p></div>
+      <div class="n">125<p>Tugas</p></div><div class="n">Rp 1,2 jt<p>Pendapatan</p></div>
+      <div></div><div style="grid-column:span 2"><a class="btn" href="#profil">Lihat profil <svg class="i"><use href="#ic-arr"/></svg></a></div></div></div>
+    <div class="card"><h2>Pendapatan bulanan</h2><div class="rg"><div><p style="margin:12px 0 0">Bulan ini</p><div class="big">Rp 34,2 jt</div><p><span class="up">12% ↑</span> &nbsp;dari periode lalu</p><a class="btn" href="#more">Selengkapnya <svg class="i"><use href="#ic-arr"/></svg></a></div>
+      <svg id="gauge" viewBox="0 0 200 200" width="160" role="img" aria-label="67 persen"></svg></div>
+     <p style="margin:56px 0 0">Ringkasan target pendapatan bulan berjalan.</p></div>
+   </div>
+   <div class="col c8">
+    <div class="st3">
+     <div class="card stat"><div><p>Pesanan</p><h4>1.235</h4></div><div class="ci"><svg class="i"><use href="#ic-box"/></svg></div></div>
+     <div class="card stat"><div><p>Pendapatan</p><h4>Rp 35,7 jt</h4></div><div class="ci"><svg class="i"><use href="#ic-doc"/></svg></div></div>
+     <div class="card stat"><div><p>Harga rata-rata</p><h4>Rp 162 rb</h4></div><div class="ci"><svg class="i"><use href="#ic-tag"/></svg></div></div>
+    </div>
+    <div class="card"><div class="hd"><h2>Email terkirim</h2><div class="tg" id="tg"><button data-r="w">Minggu</button><button data-r="m">Bulan</button><button data-r="y" class="on">Tahun</button></div></div>
+     <svg id="bars" viewBox="0 0 900 330" width="100%" role="img" aria-label="Grafik batang"></svg>
+     <div class="leg"><span><i style="background:#556ee6"></i>Seri A</span><span><i style="background:#f1b44c"></i>Seri B</span><span><i style="background:#34c38f"></i>Seri C</span></div></div>
+   </div>
+  </div>
+  <div class="g">
+   <div class="card c4 r2 ctr"><h2 style="text-align:left">Sumber sosial</h2><div class="round">f</div><div style="font-size:15px;color:var(--head);font-weight:500">Facebook - <span style="color:var(--muted)">125 penjualan</span></div>
+    <p style="margin:6px 0 10px">Ringkasan singkat kanal dengan penjualan tertinggi bulan ini.</p><a href="#more" style="color:var(--pri)">Selengkapnya ›</a>
+    <div class="soc"><div><div class="round" style="background:#556ee6">f</div><b style="color:var(--head);font-weight:500">Facebook</b><p style="margin:0">125 penjualan</p></div><div><div class="round" style="background:#4aa3f5">t</div><b style="color:var(--head);font-weight:500">Twitter</b><p style="margin:0">112 penjualan</p></div><div><div class="round" style="background:#e83e8c">i</div><b style="color:var(--head);font-weight:500">Instagram</b><p style="margin:0">104 penjualan</p></div></div></div>
+   <div class="card c4 r2"><h2>Aktivitas</h2><ul class="tl">
+    <li><span class="d"></span><div><b>22 Nov</b> <span style="color:var(--pri)">→</span> &nbsp;Menanggapi permintaan “Kegiatan relawan”</div></li>
+    <li><span class="d"></span><div><b>17 Nov</b> <span style="color:var(--pri)">→</span> &nbsp;Pesanan besar dikonfirmasi oleh tim gudang</div></li>
+    <li><span class="d"></span><div><b>15 Nov</b> <span style="color:var(--pri)">→</span> &nbsp;Bergabung ke grup “Forum operator”</div></li>
+    <li><span class="d"></span><div><b>22 Nov</b> <span style="color:var(--pri)">→</span> &nbsp;Menanggapi permintaan “Dukungan pelanggan”</div></li></ul>
+    <div class="ctr"><a class="btn" href="#more">Selengkapnya <svg class="i"><use href="#ic-arr"/></svg></a></div></div>
+   <div class="card c4 r2"><h2>Kota penjualan teratas</h2><div class="ctr"><svg class="i" style="width:46px;height:46px;color:var(--pri)"><use href="#ic-pin"/></svg><div style="font-size:22px;color:var(--head);margin-top:10px">1.456</div><p style="margin:0 0 22px">Jakarta</p></div>
+    <div class="city"><span>Jakarta</span><b>1.456</b><u style="background:var(--pri)"></u></div><div class="city"><span>Surabaya</span><b>1.123</b><u style="background:var(--ok);width:88%"></u></div><div class="city"><span>Malang</span><b>1.026</b><u style="background:var(--warn);width:76%"></u></div></div>
+  </div>
+  <div class="card"><h2>Transaksi terbaru</h2><div class="tw"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>ID pesanan</th><th>Nama penagihan</th><th>Tanggal</th><th>Total</th><th>Status bayar</th><th>Metode bayar</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+ </main>
+ <footer class="ft"><span>2026 © Panel</span><span>Template admin untuk operator backend</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var $=function(s){return document.querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))},B=document.body;
+$('#tog').onclick=function(){innerWidth>991?B.classList.toggle('coll'):B.classList.toggle('nav-open')};
+$('#mask').onclick=function(){B.classList.remove('nav-open')};
+function fit(){$$('#menu .open .sub').forEach(function(s){s.style.maxHeight=s.scrollHeight+'px'})}fit();
+$$('.st').forEach(function(b){b.onclick=function(){var li=b.parentNode,sub=li.querySelector('.sub'),was=li.classList.contains('open');
+ $$('#menu .open').forEach(function(o){o.classList.remove('open');o.querySelector('.sub').style.maxHeight=0});
+ if(!was){li.classList.add('open');sub.style.maxHeight=sub.scrollHeight+'px'}}});
+$$('[data-dd]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var d=b.parentNode,w=d.classList.contains('show');$$('.dd').forEach(function(x){x.classList.remove('show')});if(!w)d.classList.add('show')}});
+document.onclick=function(){$$('.dd').forEach(function(x){x.classList.remove('show')})};
+$('#theme').onclick=function(){var d=getComputedStyle(document.documentElement).colorScheme==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark')};
+$('#full').onclick=function(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('show')},2200)}
+// gauge
+(function(){var s='',n=48,v=.67;for(var i=0;i<n;i++){var a=(135+270*i/(n-1))*Math.PI/180,c=Math.cos(a),d=Math.sin(a),l=i/(n-1)<=v?16:12;
+ s+='<line x1="'+(100+82*c)+'" y1="'+(100+82*d)+'" x2="'+(100+(82-l)*c)+'" y2="'+(100+(82-l)*d)+'" stroke="'+(i/(n-1)<=v?'var(--pri)':'var(--line)')+'" stroke-width="3.5" stroke-linecap="round"/>'}
+ $('#gauge').innerHTML=s+'<text x="100" y="108" text-anchor="middle" style="font-size:16px">67%</text><text x="100" y="130" text-anchor="middle" style="font-size:13px;font-weight:600">Seri A</text>'})();
+// stacked bars
+var DT={y:{l:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Okt','Nov','Des'],v:[[44,24,24],[55,40,20],[41,31,10],[67,12,20],[22,14,34],[43,27,15],[36,18,11],[52,29,19],[24,10,17],[18,18,10],[36,24,26],[48,22,18]]},
+ m:{l:['Mg 1','Mg 2','Mg 3','Mg 4'],v:[[40,22,20],[58,20,14],[46,30,12],[62,16,18]]},
+ w:{l:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],v:[[20,12,8],[34,20,12],[28,16,10],[45,22,14],[38,18,16],[50,20,12],[26,14,9]]}};
+function bars(k){var d=DT[k],W=900,H=330,px=54,top=20,bot=40,ch=H-top-bot,st=(W-px-10)/d.l.length,bw=Math.max(12,Math.min(30,st*.2)),s='',cl=['#556ee6','#f1b44c','#34c38f'];
+ for(var g=0;g<=5;g++){var y=top+ch-g*ch/5;s+='<line x1="'+px+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(px-12)+'" y="'+(y+4)+'" text-anchor="end">'+g*20+'</text>'}
+ d.v.forEach(function(r,i){var x=px+st*i+st/2,acc=0;r.forEach(function(q,j){var h=q/100*ch,y=top+ch-(acc+q)/100*ch;s+='<rect class="bar" x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+cl[j]+'"><title>'+d.l[i]+' · Seri '+'ABC'[j]+': '+q+'</title></rect>';acc+=q});
+  s+='<text x="'+x+'" y="'+(H-14)+'" text-anchor="middle">'+d.l[i]+'</text>'});
+ $('#bars').innerHTML=s}
+bars('y');
+$$('#tg button').forEach(function(b){b.onclick=function(){$$('#tg button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');bars(b.dataset.r)}});
+// table
+var R=[['SK2545','Jacob Hunter','04 Okt 2026','Rp 392.000','ok','Lunas','Paypal'],['SK2544','Ronald Taylor','04 Okt 2026','Rp 404.000','wa','Refund','Visa'],['SK2543','Barry Dick','05 Okt 2026','Rp 412.000','ok','Lunas','Mastercard'],['SK2542','Juan Mitchell','06 Okt 2026','Rp 384.000','ok','Lunas','Paypal'],['SK2541','Jamal Burnett','07 Okt 2026','Rp 380.000','ba','Chargeback','Visa'],['SK2540','Neal Matthews','07 Okt 2026','Rp 400.000','ok','Lunas','Mastercard']];
+$('#rows').innerHTML=R.map(function(r,i){return'<tr><td><input type="checkbox" class="rc" aria-label="Pilih baris"></td><td class="o">#'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><span class="bd '+r[4]+'">'+r[5]+'</span></td><td>'+r[6]+'</td><td><button class="btn pill" data-i="'+i+'">Lihat detail</button></td></tr>'}).join('');
+$('#rows').onclick=function(e){var b=e.target.closest('button');if(b)toast('Membuka #'+R[b.dataset.i][0])};
+$('#all').onchange=function(e){$$('.rc').forEach(function(c){c.checked=e.target.checked})};
+</script>
+</body>
+</html>
