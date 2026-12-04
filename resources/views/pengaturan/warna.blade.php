@@ -2,7 +2,7 @@
     <x-slot:header>Pengaturan warna</x-slot:header>
     <x-slot:breadcrumb>Beranda / Pengaturan</x-slot:breadcrumb>
 
-    <div class="app-card max-w-2xl">
+    <div class="app-card max-w-2xl" data-area="PGN-1">
         @if (session('status') === 'warna-tersimpan')
             <p class="mb-4 text-sm" style="color: var(--success);">Warna berhasil disimpan.</p>
         @endif

@@ -18,7 +18,6 @@ class SimpanSiswaRequest extends FormRequest
         return [
             'school_id' => ['required', 'integer', Rule::exists('schools', 'id')],
             'class_id' => ['nullable', 'integer', Rule::exists('classes', 'id')],
-            'nis' => ['nullable', 'string', 'max:30'],
             'nisn' => ['nullable', 'string', 'max:30'],
             'nama' => ['required', 'string', 'max:150'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],

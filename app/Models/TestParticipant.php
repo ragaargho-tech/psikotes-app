@@ -17,7 +17,33 @@ class TestParticipant extends Model
 
     public const STATUS_FINAL = 'final';
 
+    /** Status yang sudah diserahkan ke asesor, urut sesuai alur. */
+    public const STATUS_UNTUK_ASESOR = [self::STATUS_SIAP_DITELAAH, self::STATUS_DITELAAH, self::STATUS_FINAL];
+
+    public const LABEL_STATUS = [
+        self::STATUS_DRAF => 'Draf',
+        self::STATUS_SIAP_DITELAAH => 'Siap ditelaah',
+        self::STATUS_DITELAAH => 'Ditelaah',
+        self::STATUS_FINAL => 'Final',
+    ];
+
     protected $fillable = ['test_session_id', 'student_id', 'no_urut', 'status', 'kraepelin_catatan'];
+
+    public function labelStatus(): string
+    {
+        return self::LABEL_STATUS[$this->status] ?? $this->status;
+    }
+
+    /** Sudah ada hasil tes, penilaian, atau revisi untuk peserta ini (pendaftaran sesi tidak boleh dilepas bila ya). */
+    public function punyaHasil(): bool
+    {
+        return $this->cfitResult()->exists()
+            || $this->eppsResult()->exists()
+            || $this->learningStyleResult()->exists()
+            || $this->interestResult()->exists()
+            || $this->aspectScores()->exists()
+            || $this->revisions()->exists();
+    }
 
     public function testSession(): BelongsTo
     {

@@ -7,7 +7,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class School extends Model
 {
-    protected $fillable = ['nama', 'alamat'];
+    public const JENIS_SEKOLAH = 'sekolah';
+
+    public const JENIS_PERORANGAN = 'perorangan';
+
+    /** Pilihan jenis institusi: kode => label. */
+    public const JENIS = [
+        self::JENIS_SEKOLAH => 'Sekolah',
+        self::JENIS_PERORANGAN => 'Perorangan',
+    ];
+
+    protected $fillable = ['nama', 'alamat', 'jenis'];
 
     public function classes(): HasMany
     {

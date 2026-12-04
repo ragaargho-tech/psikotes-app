@@ -10,13 +10,17 @@ use App\Models\EppsScore;
 use App\Models\EppsVariable;
 use App\Models\InterestResult;
 use App\Models\LearningStyleResult;
+use App\Models\NormCfit;
 use App\Models\TestParticipant;
 use App\Models\User;
+use App\Services\Psikotes\Concerns\MemeriksaVersiPeserta;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class HasilInputService
 {
+    use MemeriksaVersiPeserta;
+
     /** Kategori EPPS yang dipilih operator dipetakan ke kode yang disimpan di epps_scores. */
     public const KODE_KATEGORI = [
         'Sangat Rendah' => 'SR',
@@ -37,7 +41,7 @@ class HasilInputService
 
     public const KONSISTENSI_MINAT = ['Tinggi', 'Sedang', 'Rendah'];
 
-    public function __construct(private EppsCalculator $epps) {}
+    public function __construct(private EppsCalculator $epps, private CfitScoringService $cfitScoring) {}
 
     /**
      * Menyimpan seluruh isian hasil satu peserta dalam satu transaksi.
@@ -85,28 +89,59 @@ class HasilInputService
             ?->label;
     }
 
-    private function cekVersi(TestParticipant $participant, string $versi): void
-    {
-        if ($participant->updated_at?->format('Y-m-d H:i:s') !== $versi) {
-            throw ValidationException::withMessages([
-                'versi' => 'Data ini baru diubah pengguna lain. Halaman sudah berisi data terbaru; periksa lagi isian Anda, lalu simpan ulang.',
-            ]);
-        }
-    }
-
-    /** @param  array<string, int>  $cfit */
+    /** @param  array<string, int|string|null>  $cfit */
     private function simpanCfit(TestParticipant $participant, array $cfit): void
     {
+        $participant->loadMissing(['student', 'testSession']);
+
+        $skala = $cfit['skala'] ?? CfitScoringService::SKALA_BAWAAN;
+        $usiaBulan = $this->cfitScoring->usiaBulanPadaTanggalTes($participant->student?->tanggal_lahir, $participant->testSession->tanggal);
+        $totalRs = (int) $cfit['subtes_1'] + (int) $cfit['subtes_2'] + (int) $cfit['subtes_3'] + (int) $cfit['subtes_4'];
+        $iq = $this->tentukanIq($cfit['iq_manual'] ?? null, $totalRs, $usiaBulan, $skala);
+
         CfitResult::updateOrCreate(
             ['test_participant_id' => $participant->id],
             [
+                'skala' => $skala,
                 'subtes_1' => $cfit['subtes_1'],
                 'subtes_2' => $cfit['subtes_2'],
                 'subtes_3' => $cfit['subtes_3'],
                 'subtes_4' => $cfit['subtes_4'],
-                'iq_manual' => $cfit['iq_manual'],
+                'usia_tes' => $usiaBulan === null ? null : intdiv($usiaBulan, 12),
+                'usia_bulan_tes' => $usiaBulan,
+                'iq_manual' => $iq['iq'],
+                'iq_sumber' => $iq['sumber'],
             ],
         );
+    }
+
+    /**
+     * IQ yang diketik skorer selalu dipakai (sumber "manual"). Bila dikosongkan, IQ diambil dari tabel norma
+     * skala CFIT yang dipilih menurut usia saat tes (bulan) dan total RS; bila norma belum bisa dipakai, skorer diminta
+     * mengisi manual.
+     *
+     * @return array{iq: int, sumber: string}
+     *
+     * @throws ValidationException
+     */
+    private function tentukanIq(int|string|null $iqManual, int $totalRs, ?int $usiaBulan, string $skala): array
+    {
+        if ($iqManual !== null && $iqManual !== '') {
+            return ['iq' => (int) $iqManual, 'sumber' => CfitResult::IQ_MANUAL];
+        }
+
+        $otomatis = $this->cfitScoring->iqOtomatis($totalRs, $usiaBulan, $skala);
+
+        if ($otomatis['iq'] === null) {
+            throw ValidationException::withMessages([
+                'cfit.iq_manual' => $otomatis['alasan'].' Isi IQ secara manual.',
+            ]);
+        }
+
+        return [
+            'iq' => $otomatis['iq'],
+            'sumber' => $otomatis['sumber'] === NormCfit::SUMBER_RESMI ? CfitResult::IQ_NORMA_RESMI : CfitResult::IQ_NORMA_PLACEHOLDER,
+        ];
     }
 
     /** @param  array{kategori: array<string, string>, skor_match: int, kode_norma: int}  $epps */
@@ -170,7 +205,7 @@ class HasilInputService
             ->findOrFail($participant->id);
 
         return [
-            'cfit' => $p->cfitResult?->only(['subtes_1', 'subtes_2', 'subtes_3', 'subtes_4', 'iq_manual']),
+            'cfit' => $p->cfitResult?->only(['skala', 'subtes_1', 'subtes_2', 'subtes_3', 'subtes_4', 'usia_tes', 'usia_bulan_tes', 'iq_manual', 'iq_sumber']),
             'epps' => $p->eppsResult ? [
                 'kode_norma' => $p->eppsResult->kode_norma,
                 'skor_match' => $p->eppsResult->skor_match,

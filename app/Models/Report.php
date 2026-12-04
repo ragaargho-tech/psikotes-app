@@ -11,6 +11,8 @@ class Report extends Model
         'test_participant_id',
         'psychologist_id',
         'kepala_lab_nama',
+        'kepala_lab_nip',
+        'kota',
         'kesimpulan',
         'approved_by',
         'approved_at',

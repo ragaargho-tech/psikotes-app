@@ -3,7 +3,7 @@
 Catatan progres kerja. Acuan isi fitur ada di `PROJECT_CONTEXT.md`, acuan cara kerja ada di
 `copilot-instructions.md`, dan urutan prompt ada di `PROMPT_COPILOT.md`.
 
-Terakhir diperbarui: 2026-12-02
+Terakhir diperbarui: 2026-12-04
 
 ---
 
@@ -11,7 +11,7 @@ Terakhir diperbarui: 2026-12-02
 
 - **Mode:** lokal dulu (Laragon, MySQL lokal, `php artisan serve` di `http://127.0.0.1:8000`).
 - **Lokasi proyek:** `C:\laragon\www\psikotes-app` (folder default Laragon, bukan Google Drive).
-- Tahap aktif: Versi 1, Prompt G selesai (form entri hasil CFIT, EPPS, gaya belajar, dan minat). Tes 57/57 lulus.
+- Tahap aktif: Versi 1. Prompt I selesai (cetak laporan PDF lewat LibreOffice). CFIT Skala 2 selesai (2026-12-04). Menu "Sesi tes" belum dibuat; lihat "Masalah yang perlu ditangani".
 - **Kode aplikasi:** proyek Laravel 13 sudah dibuat dan `php artisan` berjalan. Belum ada fitur.
 - **Paket:** `maatwebsite/excel` ^4.0 dan `phpoffice/phpword` ^1.4 sudah terpasang.
 - **Database:** MySQL 8.4 Laragon. Database `psikotes` (utf8mb4) dan pengguna khusus `psikotes_app` (hak hanya ke `psikotes.*`) sudah dibuat. `.env` dan `.env.example` sudah memakai MySQL. Koneksi lewat `php artisan db:show` berhasil, tabel masih 0.
@@ -20,8 +20,40 @@ Terakhir diperbarui: 2026-12-02
 - **LibreOffice:** terpasang di `C:\Program Files\LibreOffice\program\soffice.exe` (versi 26.8.3.1). Path dicatat di `.env` dan `.env.example` sebagai `LIBREOFFICE_PATH` (dibutuhkan Prompt I).
 - **Migrasi:** 23 migrasi sudah dijalankan di database `psikotes` (3 bawaan Laravel, 20 tabel Prompt C). Data referensi sudah diisi lewat `ReferenceDataSeeder`: 12 kategori (7 IQ, 5 EPPS), 15 variabel EPPS, 9 teks (gaya belajar dan RIASEC), 9 psikolog dummy. `norms_cfit` sengaja kosong.
 - **Model:** 20 model Eloquent di `app/Models/`. Skema dijelaskan di `docs/DATABASE_FLOW.md`.
-- **Tes:** `php artisan test` lulus 5/5 (`tests/Feature/DatabaseSchemaTest.php`, SQLite in-memory).
+- **Tes:** `php artisan test` lulus 198/198 (2026-12-04, SQLite in-memory). Tes LibreOffice (`--group=libreoffice`) dijalankan terpisah.
 - **Halaman:** `/` merespons 200 (masih halaman `welcome` bawaan). Layout dashboard sudah ada di `/dashboard` (Prompt E).
+
+## Pengingat sebelum online (WAJIB)
+
+**Saat ini (pengembangan lokal):** admin sengaja dibuat bisa membuka dan melakukan semua fitur peran lain
+(operator, skorer, asesor, kepala lab), supaya pengembang tidak berganti akun. Dua lapis:
+- Layar: `/telaah` dan `/laporan` terbuka untuk `admin` di `routes/web.php`, menunya di `config/sidebar.php`.
+- Aksi: saklar `ADMIN_AKSES_PENUH` (`config/akses.php`) membuat admin lolos semua Gate/Policy lewat
+  `Gate::before` di `AppServiceProvider`, hanya bila `APP_ENV` = `local` atau `testing`.
+
+**Aturan sebenarnya (harus berlaku saat online):** *hanya asesor yang boleh merevisi nilai dan menyetujui
+laporan.*
+
+**Yang harus dikerjakan saat Anda memerintahkan "unggah ke internet":**
+1. Matikan saklar: hapus `ADMIN_AKSES_PENUH` dari `.env` dan `.env.example` (atau set `false`), hapus `Gate::before`
+   dan `config/akses.php`.
+2. Tambahkan tes bahwa admin ditolak untuk revisi nilai dan persetujuan laporan (tes lama
+   `test_admin_lolos_gate_khusus_asesor_saat_akses_penuh_aktif` di `RoleAccessTest` ikut dihapus/diubah).
+3. Putuskan apakah admin tetap boleh membuka layar telaah/laporan hanya untuk melihat.
+4. Catatan untuk Prompt H: `Gate::before` tidak berlaku untuk middleware `role:` Spatie. Rute baru yang
+   dilindungi `role:asesor` harus memakai `can:` atau menyertakan `admin` selama masa pengembangan.
+
+Ini juga ada di `PROJECT_CONTEXT.md` bagian 18.
+
+### Norma CFIT sementara (WAJIB diganti sebelum data nyata)
+
+Norma CFIT Skala 3 yang dipakai sekarang adalah **placeholder** hasil rumus Z-score (bukan tabel resmi), supaya
+modul bisa dikembangkan. Hasil IQ dari norma ini diberi tanda "norma sementara" di formulir dan menjadi penanda
+untuk asesor. **Sebelum data siswa nyata dimasukkan atau aplikasi diunggah ke internet:**
+1. Ganti angka di `database/seeders/data/cfit_norma.json` dengan tabel manual resmi, ubah `"sumber"` menjadi `"resmi"`.
+2. Jalankan `php artisan db:seed --class=CfitNormSeeder`.
+3. Periksa bahwa tidak ada lagi hasil dengan `iq_sumber = norma_placeholder` pada data nyata.
+4. Isi dan aktifkan Skala 2 bila akan dipakai.
 
 ## Berkas yang ada di folder kerja
 
@@ -79,14 +111,42 @@ Salinan di Google Drive tidak diubah. Daftar di atas menunjukkan nama berkas asa
   - Belum dibuat: UI sesi tes (menu "Sesi tes" masih nonaktif). Peserta dummy dibuat lewat `DummyEntrySeeder` (hanya local/testing).
   - Migrasi baru: `epps_results.skor_match` dan `konsistensi_kategori`.
   - Perbaikan saat tes: nama variabel EPPS `Heterosexuality` di `referensi.json` diganti menjadi `Heterosexual` sesuai Excel (`EPPS\Hasil.json`) dan `EppsCalculator`.
-- [ ] Prompt H: telaah dan revisi asesor
-- [ ] Prompt I: cetak laporan PDF lewat LibreOffice (lokal)
+- [x] Prompt H: telaah dan revisi asesor. Alur draf → siap ditelaah → ditelaah → final (dan buka kembali dengan catatan) di `TelaahService`, hak akses di `TestParticipantPolicy`, layar di `/telaah` (daftar, filter, sebaran per kelas) dan `/telaah/{peserta}` (hasil asli, penanda, psikogram rumus/revisi/akhir, form revisi, riwayat, persetujuan). Tombol "Serahkan untuk ditelaah" di form entri hasil. Tes `TelaahTest` mencakup skenario 6 sampai 9; total 85/85 lulus. Rancangan dan padanan Excel ada di `docs/DATABASE_FLOW.md`.
+  - Keputusan pengguna: hanya 7 aspek psikogram yang bisa direvisi (nilai bulat 1–5); kesimpulan asesor ditunda ke Prompt I; penanda janggal sementara manual dari isian skorer (konstanta di `PenandaJanggalService`).
+  - Kode Area Blueprint: TLH-1…4 (daftar telaah), TLD-1…7 (detail peserta), SKR-AKSI (tombol serahkan). Dipasang sebagai atribut `data-area` pada tiap bagian.
+  - Catatan: label kategori IQ "Rata - rata" (dengan spasi) mengikuti sheet Kamus; bisa dirapikan lewat layar kamus nanti.
+- [x] Perubahan CFIT (2026-12-03): modul skoring CFIT lengkap dan **pilihan skala 2 atau 3**. `CfitScoringService` (validasi per subtes, total RS, kelompok usia, `getIQFromNormTable`, klasifikasi, usia dari tanggal lahir), data skala dan norma di `database/seeders/data/cfit_norma.json` dimuat `CfitNormSeeder` ke `cfit_scales`, `norms_cfit`, dan `categories` domain `cfit`. Migrasi: `usia_tes` dan `iq_sumber` pada `cfit_results`, `sumber` pada `norms_cfit`, tabel `cfit_scales`, kolom `skala` pada `cfit_results`.
+  - **Skala 3 aktif** dengan **norma sementara (placeholder)** dari rumus Z-score pengguna. **Skala 2 belum aktif: menunggu data dari pengguna** (jumlah soal per subtes, kelompok usia, norma atau rumus sementara).
+  - IQ otomatis dari norma bila kolom IQ manual dikosongkan; IQ manual selalu menang. Hasil dari norma sementara diberi tanda di formulir dan menjadi penanda untuk asesor.
+  - Batas subtes Skala 3 (13, 14, 13, 10) menggantikan batas sementara 0–50 dari Prompt G (asumsi itu terjawab).
+  - Yang diperbarui di formulir (SKR-1): pilihan skala, info usia, batas subtes dinamis, kartu hasil skoring dengan pratinjau langsung (diperiksa di browser, tanpa galat JavaScript).
+  - Dua daftar kategori IQ kini ada: klasifikasi CFIT baru (domain `cfit`, 8 kategori) dan pita lama dari Kamus (domain `iq`, dipakai sebaran per kelas dan kolom template laporan). **Keputusan pemakaian di laporan menunggu pengguna.**
+- [x] Panduan alat tes (`/panduan`, menu BANTUAN): penjelasan cara program menjalankan CFIT, EPPS, gaya belajar, RIASEC, Kraepelin, alur penilaian, dan istilah. Angka dan tabel diambil dari data dan kode program (selalu sinkron). Bagian yang belum diprogram ditandai "belum tersedia".
+- [x] Tombol **kode layout** di bilah atas, di sebelah tombol terang/gelap: menampilkan kode area (mis. TLH-1) di tiap bagian layar. Pilihan diingat di browser. Daftar kode di `docs/KODE_AREA.md`.
+- [x] Prompt I (2026-12-04): cetak laporan psikogram. Rincian di `docs/LAPORAN.md`.
+  - Template bertanda `resources/templates/laporan_psikogram.docx` (68 penanda) dibuat dari template DUMMY dengan `scripts/buat_template_laporan.php`; tata letak tidak diubah, stabilo kuning dihapus.
+  - `CetakLaporanService` + `TemplateLaporan` (PhpWord) + `LibreOfficeKonverter` (antarmuka `KonverterPdf`), jalur dari `config('reports.libreoffice_path')`. Berkas sementara di disk privat dan selalu dihapus; PDF di `laporan/pdf/`. Gagal konversi dicatat di log tanpa data pribadi.
+  - Layar `/laporan` (LAP-1, LAP-2), form kesimpulan asesor (TLD-8), tombol cetak di TLD-7, dan `/pengaturan/lab` (PGL-1, admin dan kepala lab).
+  - Keputusan pengguna: tanda X kecerdasan memakai 7 pita Kamus (domain `iq`); data penutup di pengaturan lab dan tujuan tes per sesi; IQ dari norma sementara **boleh dicetak** (hanya diberi catatan di `/laporan`).
+  - Setujui (final) kini **wajib kesimpulan**, dan menyalin psikolog, kepala lab, NIP, serta kota ke `reports`.
+  - Jumlah halaman template asli ternyata **3** (bukan 4 seperti spesifikasi). PDF siswa dummy: A4, margin 0,5 inci, 3 halaman, sama dengan template (`php artisan test --group=libreoffice`).
+  - Tes: `LaporanTest` 15/15 lulus; uji LibreOffice 1/1 lulus; alur telaah (salinan `TelaahTest` tanpa seeder norma) 53/53 lulus bersama `RoleAccessTest` dan `DatabaseSchemaTest`.
+  - Migrasi baru `2026_12_04_100001_create_lab_settings_table` **belum dijalankan di MySQL** (Laragon sedang mati saat itu). Jalankan `php artisan migrate`, lalu bila perlu `php artisan db:seed --class=DummyLaporanSeeder`.
+
+### 2026-12-04 (lanjutan)
+- **Prompt I, perbaikan:** cetak PDF gagal saat aplikasi dijalankan lewat `php artisan serve` (kode keluar 0xC0000409), karena TEMP dan TMP tidak diteruskan ke LibreOffice. `LibreOfficeKonverter` sekarang memberi folder sementaranya sendiri. Sudah diuji lewat login dan unduhan PDF di server lokal.
+- **CFIT Skala 2 selesai:** usia dihitung dalam bulan penuh (`usia_bulan_tes` pada `cfit_results`). Kelompok norma dicocokkan lewat `usia_bulan_min` dan `usia_bulan_max`. `CfitNormSeeder` mengikuti `cfit_norma.json`, menolak kelompok yang tumpang tindih, dan membuang kelompok yang sudah tidak ada di berkas. Skala 2 dan Skala 3 aktif, keduanya masih norma **placeholder**. Migrasi `2026_12_03_300001` diperbaiki (`usia_bulan_tes` dinaikkan ke smallInteger). 85 tes yang sebelumnya gagal kini lulus.
+- **Institusi** (`/institusi`, menu DATA): tambah, ubah, dan hapus dengan popup konfirmasi (komponen `x-konfirmasi-hapus`, area DLG-1). Cari berdasarkan nama atau alamat (INS-2). Jenis institusi Sekolah atau Perorangan. Tambah kelas dengan angkatan (INS-1K, muncul saat mengubah institusi). Institusi yang masih punya siswa atau sesi tes tidak bisa dihapus.
+- **Siswa** (`/peserta`): ikon ubah dan hapus di PSR-2, dengan popup konfirmasi. Filter sekolah dan kelas (PSR-F) mengisi nilai awal PSR-1 dan membatasi PSR-2. Cari berdasarkan nama atau NISN. Isian NIS dihapus, sekarang hanya NISN. Filter tetap terpilih setelah simpan. Siswa yang sudah terdaftar di sesi tes tidak bisa dihapus.
+- **Skor** (sebelumnya "Entri hasil"; judul halaman belum diubah): filter jenis institusi, nama institusi, dan kelas (HDR-F). Daftar peserta draf (SKL-1) hanya tampil setelah minimal satu filter dipilih.
+- Migrasi yang sudah dijalankan di MySQL lokal: `2026_12_04_100001` (`lab_settings`), `2026_12_04_100002` (angkatan kelas), `2026_12_04_100003` (jenis institusi), dan `2026_12_03_300001` (CFIT).
+- Belum ada yang di-commit atau diunggah. `docs/KODE_AREA.md` dan `docs/DATABASE_FLOW.md` belum diperbarui untuk perubahan ini (kode area PSR-F, HDR-F, INS-1K, DLG-1, dan kolom baru).
 
 ## Keputusan yang sudah diambil
 
 - Stack lokal: Laravel (Blade) + MySQL Laragon.
 - Versi 1 memakai **entri kategori EPPS** (bukan jawaban butir; jawaban butir di Versi 2).
-- **IQ CFIT diketik manual** (tabel norma belum ada; `norms_cfit` dibuat kosong).
+- **IQ CFIT:** dihitung dari tabel norma menurut skala dan usia (norma Skala 3 masih **sementara/placeholder**), dan tetap boleh diketik manual (manual selalu menang). Sebelumnya IQ hanya manual.
 - **Logo:** pakai gambar default (placeholder) sampai lab menyediakan logo.
 - Struktur folder dirapikan sesuai `PROJECT_CONTEXT.md` bagian 16.
 - Lokasi proyek: folder default Laragon (`C:\laragon\www\psikotes-app`), bukan Google Drive.
@@ -122,7 +182,7 @@ Cek bagian ini saja saat meninjau; bagian lain sudah berfungsi.
 - Halaman login (`resources/views/auth/login.blade.php`):
   - Tombol "Facebook" dan "Google" (bagian "Sign in with"): hanya tampilan, belum terhubung ke layanan login.
   - Ilustrasi di bagian biru atas kartu: SVG sederhana buatan sendiri, bukan gambar Skote.
-- Rute placeholder (`routes/web.php`): `/admin`, `/telaah`, `/laporan` hanya mengembalikan teks. Halaman sebenarnya dibangun di Prompt H–I. (`/peserta` dan `/skoring` sudah berfungsi di Prompt G.)
+- Rute placeholder (`routes/web.php`): `/admin` hanya mengembalikan teks. (`/peserta`, `/skoring`, `/telaah`, dan `/laporan` sudah berfungsi.)
 - Panel akun dummy di login: hanya tampil di local/testing.
 - Layout dashboard (Prompt E):
   - Pencarian di topbar: kotak input saja, belum mencari apa pun.
@@ -136,6 +196,9 @@ Cek bagian ini saja saat meninjau; bagian lain sudah berfungsi.
 
 ## Masalah yang perlu ditangani
 
+- ~~**Tes CFIT gagal (ditemukan 2026-12-04)**~~: **selesai 2026-12-04** (lihat riwayat di atas).
+- **Sesi tes belum bisa dipakai.** Menu "Sesi tes" masih nonaktif, dan tidak ada cara di aplikasi untuk mendaftarkan siswa ke sesi tes (`test_participants`) selain seeder dummy. Akibatnya, halaman Skor hanya menampilkan siswa yang didaftarkan lewat seeder. Contoh: SMAN 1 Malang punya 2 siswa tetapi belum ada peserta, sehingga Skor menampilkan "Belum ada peserta draf". Menunggu keputusan pengguna: halaman Sesi tes, atau tombol sementara di halaman Siswa.
+- Template laporan tertulis "Borderlaine (70-79)" (salah ketik). Dibiarkan karena format harus identik dengan template; perbaiki di template bila lab setuju, lalu jalankan ulang `scripts/buat_template_laporan.php`.
 - Pola Excel yang tidak boleh ditiru: rumus SIPP di kolom EL bergeser per baris (`PROJECT_CONTEXT.md` bagian 8).
 - Ejaan di teks dan tampilan memakai "Exhibition", "Aggression", dan "Borderline" (ejaan benar). Salinan hasil ekstraksi Excel di `docs/reference/extracted/` tetap apa adanya karena dibuat otomatis dari Excel asli.
 - Kategori EPPS (misalnya "Rendah") di form dipilih dari daftar, bukan diketik, agar ejaan tidak salah.
@@ -148,10 +211,13 @@ Cek bagian ini saja saat meninjau; bagian lain sudah berfungsi.
 
 ## Langkah berikutnya
 
-1. Konfirmasi asumsi Prompt G (batas CFIT 0–50, pilihan konsistensi minat, dan waktu membuat UI sesi tes).
-2. Prompt H: telaah dan revisi asesor, serta skenario 6–9.
-3. Prompt I: cetak PDF lewat LibreOffice (perlu persetujuan sebelum menjalankan perintah).
-4. Prompt J: belum dimulai.
+1. Putuskan cara mendaftarkan siswa ke sesi tes (lihat "Masalah yang perlu ditangani").
+2. Kirim data CFIT Skala 2 dan Skala 3 yang resmi untuk mengganti norma placeholder (lihat "Norma CFIT sementara").
+3. Isi teks Kamus yang masih kosong (saran gaya belajar Visual, gambaran minat Realistic dan Enterprising) agar laporan tidak berisi bagian kosong.
+4. Konfirmasi asumsi Prompt G yang tersisa (pilihan konsistensi minat). Batas CFIT sudah terjawab.
+5. Putuskan apakah asesor hanya melihat sesi miliknya (belum dibatasi per `psychologist_id`) dan apakah admin tetap boleh melihat layar telaah saat online (lihat "Pengingat sebelum online").
+6. Prompt J: belum dimulai. Dijalankan hanya setelah Anda memerintahkan.
+7. Perbarui `docs/KODE_AREA.md` dan `docs/DATABASE_FLOW.md` bila Anda minta.
 
 ## Catatan untuk nanti: beralih ke online
 

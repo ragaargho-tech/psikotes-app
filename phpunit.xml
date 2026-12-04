@@ -12,6 +12,12 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <!-- Uji dengan LibreOffice sungguhan berjalan lambat; jalankan terpisah dengan opsi group libreoffice -->
+    <groups>
+        <exclude>
+            <group>libreoffice</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>

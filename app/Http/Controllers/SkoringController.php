@@ -3,39 +3,126 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SimpanHasilRequest;
+use App\Http\Requests\VersiPesertaRequest;
+use App\Models\AuditLog;
+use App\Models\ClassRoom;
 use App\Models\EppsScore;
 use App\Models\EppsVariable;
+use App\Models\School;
 use App\Models\TestParticipant;
+use App\Services\Psikotes\CfitScoringService;
 use App\Services\Psikotes\HasilInputService;
+use App\Services\Psikotes\TelaahService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 class SkoringController extends Controller
 {
-    public function __construct(private HasilInputService $hasil) {}
+    public function __construct(
+        private HasilInputService $hasil,
+        private TelaahService $telaah,
+        private CfitScoringService $cfitScoring,
+    ) {}
 
-    public function index(): View
+    /**
+     * Daftar peserta draf. Daftar baru tampil setelah minimal satu filter dipilih: jenis institusi, nama
+     * institusi, atau kelas (kelas hanya bisa dipilih bersama institusinya).
+     */
+    public function index(Request $request): View
     {
-        return view('skoring.index', [
-            'peserta' => TestParticipant::with('student')
-                ->where('status', TestParticipant::STATUS_DRAF)
-                ->orderBy('no_urut')
-                ->paginate(15),
+        $filter = $request->validate([
+            'jenis' => ['nullable', Rule::in(array_keys(School::JENIS))],
+            'sekolah' => ['nullable', 'integer', 'exists:schools,id'],
+            'kelas' => ['nullable', 'integer', 'exists:classes,id'],
         ]);
+
+        $jenis = $filter['jenis'] ?? null;
+        $sekolah = isset($filter['sekolah']) ? (int) $filter['sekolah'] : null;
+        $kelas = isset($filter['kelas']) ? (int) $filter['kelas'] : null;
+
+        // Nama institusi harus sesuai jenis yang dipilih; kelas harus milik institusi yang dipilih.
+        if ($sekolah !== null && $jenis !== null && ! School::whereKey($sekolah)->where('jenis', $jenis)->exists()) {
+            $sekolah = null;
+        }
+        if ($kelas !== null && ($sekolah === null || ! ClassRoom::whereKey($kelas)->where('school_id', $sekolah)->exists())) {
+            $kelas = null;
+        }
+
+        $adaFilter = $jenis !== null || $sekolah !== null || $kelas !== null;
+
+        $peserta = $adaFilter
+            ? TestParticipant::with(['student.school', 'student.classRoom', 'testSession'])
+                // Peserta yang sudah final tidak lagi ditampilkan di daftar skor.
+                ->where('status', '!=', TestParticipant::STATUS_FINAL)
+                ->when($jenis, fn ($q) => $q->whereHas('student.school', fn ($s) => $s->where('jenis', $jenis)))
+                ->when($sekolah, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('school_id', $sekolah)))
+                ->when($kelas, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('class_id', $kelas)))
+                ->orderBy('no_urut')
+                ->paginate(15)
+                ->withQueryString()
+            : null;
+
+        return view('skoring.index', [
+            'peserta' => $peserta,
+            'jenis' => $jenis,
+            'sekolah' => $sekolah,
+            'kelas' => $kelas,
+            'daftarSekolah' => School::when($jenis, fn ($q) => $q->where('jenis', $jenis))->orderBy('nama')->get(),
+            'daftarKelas' => ClassRoom::orderBy('nama')->get(),
+        ]);
+    }
+
+    /** Lihat hasil peserta (hanya baca): status, sesi, dan kelengkapan tiap jenis tes. */
+    public function lihat(TestParticipant $participant): View
+    {
+        $participant->load(['student.school', 'student.classRoom', 'testSession', 'cfitResult', 'eppsResult', 'learningStyleResult', 'interestResult']);
+
+        return view('skoring.lihat', ['participant' => $participant]);
+    }
+
+    /**
+     * Melepas peserta draf dari sesi tes. Hanya operator dan admin, dan hanya bila belum ada hasil atau revisi.
+     * Data siswa tetap ada; yang dihapus hanya pendaftarannya di sesi itu.
+     */
+    public function hapus(Request $request, TestParticipant $participant): RedirectResponse
+    {
+        abort_unless($request->user()->hasAnyRole(['operator', 'admin']), 403);
+        abort_unless($participant->status === TestParticipant::STATUS_DRAF && ! $participant->punyaHasil(), 403, 'Peserta ini tidak bisa dilepas dari sesi.');
+
+        $id = $participant->id;
+        $participant->delete();
+
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'aksi' => 'lepas_peserta_sesi',
+            'tabel' => 'test_participants',
+            'record_id' => $id,
+            'data_lama' => null,
+            'data_baru' => null,
+        ]);
+
+        return redirect()->route('skoring.index', $request->only(['jenis', 'sekolah', 'kelas']))->with('status', 'peserta-dilepas');
     }
 
     public function edit(TestParticipant $participant): View
     {
         Gate::authorize('isiHasil', $participant);
 
-        $participant->load(['student', 'cfitResult', 'eppsResult.scores.variable', 'learningStyleResult', 'interestResult']);
+        $participant->load(['student', 'testSession', 'cfitResult', 'eppsResult.scores.variable', 'learningStyleResult', 'interestResult']);
 
         // Kategori EPPS disimpan sebagai kode (SR, R, ...), form menampilkan label.
         $labelPerKode = array_flip(HasilInputService::KODE_KATEGORI);
         $kategori = $participant->eppsResult?->scores
             ->mapWithKeys(fn (EppsScore $s) => [$s->variable->kode => $labelPerKode[$s->kategori_kode] ?? null])
             ->all() ?? [];
+
+        $usiaBulan = $this->cfitScoring->usiaBulanPadaTanggalTes($participant->student?->tanggal_lahir, $participant->testSession->tanggal);
+        $dataSkala = $this->cfitScoring->dataUntukFormulir();
+        $skalaTerpilih = $participant->cfitResult?->skala ?? CfitScoringService::SKALA_BAWAAN;
 
         return view('skoring.edit', [
             'participant' => $participant,
@@ -46,7 +133,12 @@ class SkoringController extends Controller
             'kategori' => $kategori,
             'gaya' => $participant->learningStyleResult,
             'minat' => $participant->interestResult,
-            'iqKategori' => $this->hasil->kategoriIq($participant->cfitResult?->iq_manual),
+            'usiaBulan' => $usiaBulan,
+            'usiaTeks' => $usiaBulan !== null ? $this->cfitScoring->formatUsia($usiaBulan) : null,
+            'skalaTerpilih' => $skalaTerpilih,
+            'skalaCfit' => $dataSkala,
+            'hasilCfit' => $this->hasilCfitTersimpan($participant, $usiaBulan),
+            'klasifikasiCfit' => $this->cfitScoring->daftarKlasifikasi(),
         ]);
     }
 
@@ -57,5 +149,38 @@ class SkoringController extends Controller
         $this->hasil->simpan($participant, $request->validated(), $request->user());
 
         return redirect()->route('skoring.edit', $participant)->with('status', 'hasil-tersimpan');
+    }
+
+    /** Menyerahkan peserta draf ke asesor. Hasil harus sudah lengkap dan tersimpan. */
+    public function serahkan(VersiPesertaRequest $request, TestParticipant $participant): RedirectResponse
+    {
+        Gate::authorize('serahkan', $participant);
+
+        $this->telaah->serahkan($participant, $request->user(), $request->validated('versi'));
+
+        return redirect()->route('skoring.index')->with('status', 'diserahkan');
+    }
+
+    /**
+     * Hasil skoring CFIT dari skor yang sudah tersimpan, untuk kartu hasil. Null bila belum ada skor, usia belum
+     * memenuhi syarat norma skalanya, atau skalanya belum aktif.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function hasilCfitTersimpan(TestParticipant $participant, ?int $usiaBulan): ?array
+    {
+        $cfit = $participant->cfitResult;
+
+        if ($cfit === null || $usiaBulan === null) {
+            return null;
+        }
+
+        try {
+            return $this->cfitScoring->hitung($usiaBulan, (int) $cfit->subtes_1, (int) $cfit->subtes_2, (int) $cfit->subtes_3, (int) $cfit->subtes_4, $cfit->skala);
+        } catch (InvalidArgumentException) {
+            // Usia di bawah batas, skala belum aktif, atau data lama di luar batas soal: kartu tidak ditampilkan,
+            // formulir tetap bisa dibuka untuk diperbaiki.
+            return null;
+        }
     }
 }

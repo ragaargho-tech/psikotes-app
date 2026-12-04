@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\TestParticipant;
 use App\Models\TestSession;
 use App\Models\User;
+use Database\Seeders\CfitNormSeeder;
 use Database\Seeders\ReferenceDataSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,7 +27,7 @@ class HasilInputTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed([RoleSeeder::class, ReferenceDataSeeder::class]);
+        $this->seed([RoleSeeder::class, ReferenceDataSeeder::class, CfitNormSeeder::class]);
 
         $sekolah = School::create(['nama' => 'SMA Uji']);
         $kelas = ClassRoom::create(['school_id' => $sekolah->id, 'nama' => 'X-A']);
@@ -63,7 +64,7 @@ class HasilInputTest extends TestCase
 
         $data = [
             'versi' => $this->participant->fresh()->updated_at->format('Y-m-d H:i:s'),
-            'cfit' => ['subtes_1' => 10, 'subtes_2' => 12, 'subtes_3' => 8, 'subtes_4' => 15, 'iq_manual' => 100],
+            'cfit' => ['subtes_1' => 10, 'subtes_2' => 12, 'subtes_3' => 8, 'subtes_4' => 9, 'iq_manual' => 100],
             'epps' => ['skor_match' => 11, 'kode_norma' => 1, 'kategori' => $kategori],
             'gaya' => ['visual' => 10, 'auditori' => 10, 'kinestetik' => 10],
             'minat' => ['minat_1' => 'R', 'minat_2' => 'I', 'minat_3' => 'A', 'konsistensi' => 'Tinggi'],

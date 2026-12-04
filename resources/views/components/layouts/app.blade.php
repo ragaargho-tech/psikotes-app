@@ -13,6 +13,9 @@
                 if (tema) {
                     document.documentElement.setAttribute('data-theme', tema);
                 }
+                if (localStorage.getItem('showArea') === '1') {
+                    document.documentElement.classList.add('show-area');
+                }
             })();
         </script>
 
@@ -25,16 +28,16 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
+    <body {{ $attributes }}>
         @include('partials.sidebar')
         <div class="app-mask" id="sidebar-mask"></div>
 
         <div class="app-main">
             @include('partials.topbar')
 
-            <main class="app-page">
+            <main class="app-page" data-area="MAIN-1">
                 @isset($header)
-                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2" data-area="HDR-1">
                         <h1 class="app-page-title m-0">{{ $header }}</h1>
                         @isset($breadcrumb)
                             <nav class="app-muted text-sm">{{ $breadcrumb }}</nav>
@@ -45,7 +48,7 @@
                 {{ $slot }}
             </main>
 
-            <footer class="app-footer">
+            <footer class="app-footer" data-area="FTR-1">
                 <span>© {{ date('Y') }} {{ config('app.name', 'Laravel') }}</span>
                 <span>Sistem pengolahan data psikotes</span>
             </footer>

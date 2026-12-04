@@ -11,7 +11,7 @@ class ClassRoom extends Model
     // Nama tabel tidak mengikuti pluralisasi otomatis dari "ClassRoom".
     protected $table = 'classes';
 
-    protected $fillable = ['school_id', 'nama', 'tingkat'];
+    protected $fillable = ['school_id', 'nama', 'tingkat', 'angkatan'];
 
     public function school(): BelongsTo
     {

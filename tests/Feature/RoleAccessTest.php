@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
@@ -110,6 +111,58 @@ class RoleAccessTest extends TestCase
             ->assertSee(route('telaah.index'))
             ->assertSee(route('laporan.index'))
             ->assertDontSee(route('peserta.index'));
+    }
+
+    public function test_admin_bisa_membuka_semua_layar_peran_lain(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        foreach (['/admin', '/peserta', '/skoring', '/telaah', '/laporan'] as $path) {
+            $this->actingAs($admin)->get($path)->assertOk();
+        }
+    }
+
+    public function test_menu_sidebar_admin_memuat_semua_layar(): void
+    {
+        $this->actingAs($this->userWithRole('admin'))
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee(route('peserta.index'))
+            ->assertSee(route('skoring.index'))
+            ->assertSee(route('telaah.index'))
+            ->assertSee(route('laporan.index'));
+    }
+
+    public function test_kepala_lab_tetap_tidak_bisa_membuka_entri_hasil(): void
+    {
+        $this->actingAs($this->userWithRole('kepala_lab'))->get('/skoring')->assertForbidden();
+    }
+
+    public function test_admin_lolos_gate_khusus_asesor_saat_akses_penuh_aktif(): void
+    {
+        Gate::define('revisi-nilai', fn (User $user) => $user->hasRole('asesor'));
+        config(['akses.admin_akses_penuh' => true]);
+
+        $this->assertTrue($this->userWithRole('admin')->can('revisi-nilai'));
+        $this->assertFalse($this->userWithRole('operator')->can('revisi-nilai'));
+        $this->assertTrue($this->userWithRole('asesor')->can('revisi-nilai'));
+    }
+
+    public function test_admin_ditolak_gate_khusus_asesor_saat_akses_penuh_dimatikan(): void
+    {
+        Gate::define('revisi-nilai', fn (User $user) => $user->hasRole('asesor'));
+        config(['akses.admin_akses_penuh' => false]);
+
+        $this->assertFalse($this->userWithRole('admin')->can('revisi-nilai'));
+    }
+
+    public function test_akses_penuh_admin_tidak_aktif_di_produksi_walau_diset_true(): void
+    {
+        Gate::define('revisi-nilai', fn (User $user) => $user->hasRole('asesor'));
+        config(['akses.admin_akses_penuh' => true]);
+        $this->app['env'] = 'production';
+
+        $this->assertFalse($this->userWithRole('admin')->can('revisi-nilai'));
     }
 
     public function test_login_dibatasi_setelah_lima_kali_gagal(): void

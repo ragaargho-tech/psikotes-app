@@ -83,14 +83,31 @@ class EppsCalculator
      */
     public function aspek(array $skalaPerVariabel): array
     {
+        return array_map(fn (float $rataRata) => $this->bulatkan($rataRata), $this->aspekRataRata($skalaPerVariabel));
+    }
+
+    /**
+     * Rata-rata aspek psikogram sebelum dibulatkan (kolom "Psikogram (Rumus)" di sheet MASTER, mis. 3,33).
+     * Nilai ini disimpan apa adanya sebagai nilai rumus; pembulatan hanya untuk menentukan tingkat SR–ST.
+     *
+     * @param  array<string, int>  $skalaPerVariabel  hasil skalaPerVariabel()
+     * @return array<string, float>
+     */
+    public function aspekRataRata(array $skalaPerVariabel): array
+    {
         $hasil = [];
 
         foreach (self::ASPEK as $nama => $variabel) {
-            $rataRata = array_sum(array_map(fn (string $v) => $skalaPerVariabel[$v], $variabel)) / count($variabel);
-            $hasil[$nama] = $this->bulatkan($rataRata);
+            $hasil[$nama] = array_sum(array_map(fn (string $v) => $skalaPerVariabel[$v], $variabel)) / count($variabel);
         }
 
         return $hasil;
+    }
+
+    /** Pembulatan ke atas pada 0,5 (2,5 menjadi 3), sama dengan ROUND(x,0) di Excel. */
+    public function bulatkan(float $nilai): int
+    {
+        return (int) floor($nilai + 0.5);
     }
 
     /** Skala 1–5 ke tingkat SR, R, C, T, ST. */
@@ -164,10 +181,5 @@ class EppsCalculator
     {
         return $kategoriPerVariabel[$variabel]
             ?? throw new InvalidArgumentException("Kategori untuk {$variabel} belum diisi.");
-    }
-
-    private function bulatkan(float $nilai): int
-    {
-        return (int) floor($nilai + 0.5);
     }
 }

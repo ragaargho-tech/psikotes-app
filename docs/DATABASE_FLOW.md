@@ -60,6 +60,74 @@ dan dimuat oleh `ReferenceDataSeeder`.
 - Tabel `sessions` sudah dibuat oleh migrasi bawaan `0001_01_01_000000_create_users_table`, jadi tidak perlu tabel tambahan
   untuk `SESSION_DRIVER=database`.
 
+## Skoring CFIT dan pilihan skala (diperbarui 2026-12-03)
+
+Migrasi `2026_12_03_200001` dan `2026_12_03_200002`. Layanan: `CfitScoringService`. Sumber data norma: `database/seeders/data/cfit_norma.json`
+(dimuat `CfitNormSeeder`, aman dijalankan berulang). Penjelasan lengkap untuk pengguna ada di halaman `/panduan`.
+
+| Tabel / kolom | Isi |
+|---|---|
+| `cfit_scales` | Satu baris per skala (`skala 2`, `skala 3`): label, `aktif`, dan `batas_subtes` (jumlah soal tiap subtes). Skala tanpa data: `aktif = false` |
+| `norms_cfit` | Norma per skala: `usia_min`, `usia_max` (dewasa = 99), `total_rs` 0 sampai total soal, `iq`, dan `sumber` (`placeholder` atau `resmi`) |
+| `categories` domain `cfit` | Klasifikasi IQ modul CFIT (8 kategori). Domain `iq` (dari Kamus Excel) tetap dipakai sebaran per kelas dan kolom template laporan |
+| `cfit_results.skala` | Skala yang dipilih saat diskor (bawaan `skala 3`) |
+| `cfit_results.usia_tes` | Usia penuh saat tes, dari tanggal lahir siswa dan tanggal sesi |
+| `cfit_results.iq_manual` | **IQ akhir yang dipakai** (diketik atau dari norma). Nama kolom dipertahankan agar kode lain tidak berubah |
+| `cfit_results.iq_sumber` | `manual`, `norma_placeholder`, atau `norma_resmi`. Kosong pada data lama dianggap manual |
+
+Alur simpan (`HasilInputService`): validasi skor per subtes sesuai skala (`SimpanHasilRequest`) → total RS → usia → bila IQ manual kosong, IQ dicari
+di `norms_cfit` menurut skala, kelompok usia, dan total RS → bila norma belum bisa dipakai (usia kosong, di bawah batas, skala belum aktif), skorer
+diminta mengisi IQ manual. IQ dari norma `placeholder` menghasilkan penanda `iq_norma_sementara` di layar telaah.
+
+Mengganti norma atau mengaktifkan Skala 2: edit `cfit_norma.json`, lalu `php artisan db:seed --class=CfitNormSeeder`.
+
 ## Hal yang masih terbuka
 
 - Detail format ekspor Excel dan PDF (kolom dan tata letak) akan ditentukan saat Prompt I.
+- Data CFIT Skala 2 (jumlah soal per subtes, kelompok usia, norma) menunggu dari pengguna.
+- Daftar kategori IQ mana yang dipakai di laporan (klasifikasi CFIT baru atau pita lama dari Kamus).
+
+## Alur telaah dan revisi asesor (Prompt H)
+
+Tidak ada migrasi baru; Prompt H memakai tabel `test_participants`, `aspect_scores`, `revisions`, `reports`, dan `audit_logs`.
+
+**Status peserta** (`test_participants.status`) dan siapa yang boleh memindahkannya (`TelaahService`, dijaga `TestParticipantPolicy`):
+
+| Dari → ke | Siapa | Syarat |
+|---|---|---|
+| draf → siap_ditelaah | operator, skorer | CFIT, EPPS (15 kategori), gaya belajar, dan minat sudah tersimpan. Nilai rumus 7 aspek dihitung dan disimpan |
+| siap_ditelaah → ditelaah | asesor | – |
+| ditelaah → final | asesor | Kesimpulan (`reports.kesimpulan`) wajib sudah diisi. Mengisi `approved_by`, `approved_at`, psikolog (dari sesi, atau psikolog milik asesor), dan salinan data penutup dari `lab_settings` (Prompt I) |
+| final → ditelaah | asesor | Catatan wajib (disimpan di `audit_logs.data_baru.catatan`); persetujuan dicabut |
+
+Setiap aksi berjalan dalam `DB::transaction()`, mengunci baris peserta (`lockForUpdate`), dan memeriksa **versi** (waktu `updated_at` saat halaman dibuka) agar dua pengguna tidak saling menimpa.
+
+**Nilai psikogram** (`aspect_scores`, `kelompok = psikogram`, `kode` = nama aspek), mengikuti sheet MASTER:
+
+| Kolom | Arti | Padanan Excel |
+|---|---|---|
+| `nilai_rumus`, `label_rumus` | Rata-rata skala EPPS **tidak dibulatkan** (mis. 3,50) dan tingkat SR/R/C/T/ST. Tidak pernah diubah revisi | "Psikogram (Rumus)" |
+| `nilai_revisi`, `label_revisi` | Nilai asesor (bilangan bulat 1–5). Kosong bila tidak direvisi | "Psikogram (Analisa Asesor)" |
+| `nilai_akhir`, `label_akhir` | Revisi bila ada, selain itu rumus. **Laporan memakai kolom ini** | "Psikogram Final Asesor" |
+
+Tingkat dari nilai dibulatkan ke atas pada 0,5 (`ROUND(x,0)` di Excel; 2,5 menjadi 3).
+
+**Revisi** hanya pada status siap_ditelaah dan ditelaah, hanya pada tujuh aspek. Alasan wajib (minimal 5 karakter). Satu revisi menambah satu baris `revisions` (asesor, aspek, nilai lama dan baru berikut tingkatnya, alasan, waktu) dan satu baris `audit_logs` tanpa nama atau NISN siswa.
+
+**Penanda isian janggal** (`PenandaJanggalService`) dibuat manual: hanya membaca isian skorer, tanpa aturan hitung baru. Nilai yang ditandai ada di dua konstanta layanan itu: konsistensi EPPS Pembohong atau Sangat Pembohong, konsistensi minat Rendah, jumlah gaya belajar bukan 30, dan hasil yang belum diisi (termasuk IQ). Contoh di `Contoh_Tabulasi_DUMMY` memakai nilai konsistensi yang sama.
+
+**Sebaran per kelas** (`SebaranKelasService`) memakai query agregat: jumlah per status, sebaran kategori IQ, dan rata-rata nilai akhir tiap aspek. Siswa tanpa kelas dikelompokkan sebagai "Tanpa kelas".
+
+## Cetak laporan (Prompt I)
+
+Migrasi `2026_12_04_100001_create_lab_settings_table`:
+
+| Tabel / kolom | Isi |
+|---|---|
+| `lab_settings` (satu baris) | `kepala_lab_nama`, `kepala_lab_nip`, `kota`, `tujuan_tes_bawaan`. Diubah di `/pengaturan/lab` (admin, kepala lab) |
+| `test_sessions.tujuan` | Tujuan tes per sesi (mis. "Psikotes SMK"). Kosong = tujuan tes bawaan lab |
+| `reports.kepala_lab_nip`, `reports.kota` | Salinan saat disetujui (bersama `kepala_lab_nama` yang sudah ada), agar laporan final tidak berubah bila pengaturan lab diganti |
+
+`reports.kesimpulan` diisi asesor lewat `TelaahService::simpanKesimpulan` (status siap_ditelaah atau ditelaah, dicek versi,
+audit log hanya mencatat bahwa kesimpulan diubah dan panjangnya, tanpa isi). Alur cetak, sumber tiap isian laporan,
+dan catatan jumlah halaman ada di `docs/LAPORAN.md`.

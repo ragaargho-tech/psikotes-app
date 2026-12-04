@@ -94,11 +94,16 @@ Kolom "Psikogram (Rumus)" dan "Psikogram (Analisa Asesor)" terpisah; asesor bisa
 
 ## 6. Aturan perhitungan
 
-### 6.1 CFIT
-- Total skor mentah = jumlah 4 subtes.
-- Kategori IQ: ≤69 Intellectual Deficient; 70–79 Borderline; 80–89 Di bawah rata-rata; 90–109 Rata-rata; 110–119 Di atas rata-rata; 120–129 Superior; ≥130 Sangat superior.
-- IQ dari skor mentah memerlukan tabel norma per usia (skala 2 untuk 8–13 tahun dan dewasa rata-rata, skala 3 untuk 14 tahun ke atas). Tabelnya milik manual resmi dan **belum disediakan**; sampai tersedia, IQ diketik manual. Tabel kosong `norms_cfit` disiapkan (kelompok usia, total RS, IQ).
-- Standar deviasi IQ tabel CFIT bisa berbeda dari 15; cek manual sebelum memakai pita kategori di atas.
+### 6.1 CFIT (diperbarui 2026-12-03)
+- **Skala dapat dipilih** per peserta: CFIT Skala 2 atau Skala 3. Jumlah soal tiap subtes, kelompok usia, dan norma disimpan sebagai data per skala (`cfit_scales`, `norms_cfit`), dimuat dari `database/seeders/data/cfit_norma.json`.
+- **Skala 3** (aktif): subtes 1–4 berisi 13, 14, 13, 10 soal (skor mentah 0–13, 0–14, 0–13, 0–10; total 0–50). Usia minimal 13 tahun. Kelompok usia: 13, 14, 15, 16, dan 17+ (dewasa).
+- **Skala 2** (belum aktif): menunggu data jumlah soal, kelompok usia, dan norma dari pengguna. Tidak ada angka yang ditulis dari ingatan.
+- Total skor mentah = jumlah 4 subtes. Input negatif atau melebihi jumlah soal subtes ditolak.
+- **IQ dari tabel norma** (usia saat tes dari tanggal lahir siswa dan tanggal sesi; total RS → IQ). IQ yang diketik skorer tetap boleh dan selalu menang (ditandai "manual").
+- **Norma Skala 3 saat ini adalah placeholder** (rumus Z-score: `IQ = round(100 + 15 × ((totalRS − mean) ÷ 6,5))`, mean 21/22/23/24/25 untuk usia 13/14/15/16/17+). Ini **bukan** norma resmi. Setiap hasil dari norma sementara diberi tanda di formulir dan penanda untuk asesor. **Wajib diganti dengan tabel manual resmi sebelum data nyata dipakai** (lihat bagian 18).
+- Klasifikasi IQ untuk modul CFIT: ≥170 Genius; 140–169 Very Superior; 120–139 Superior; 110–119 High Average; 90–109 Average; 80–89 Low Average; 70–79 Borderline; ≤69 Intellectual Disability. Tersimpan di `categories` domain `cfit`.
+- Pita kategori lama di bawah (domain `iq`, dari Kamus Excel dan kolom IQ pada template laporan) tetap dipakai untuk sebaran per kelas dan penentuan kolom tanda X di laporan, karena format template tidak boleh berubah: ≤69 Intellectual Deficient; 70–79 Borderline; 80–89 Di bawah rata-rata; 90–109 Rata-rata; 110–119 Di atas rata-rata; 120–129 Superior; ≥130 Sangat superior. **Dua daftar kategori ini berbeda; keputusan mana yang dipakai di laporan menunggu pengguna.**
+- Catatan lama: Skala 2 sebelumnya disebut untuk usia 8–13 tahun dan dewasa rata-rata, Skala 3 untuk 14 tahun ke atas. Spesifikasi terbaru memakai usia minimal 13 tahun untuk Skala 3.
 
 ### 6.2 EPPS
 - Skor mentah per variabel dari jawaban A/B (225 butir; 15 butir ulang untuk konsistensi). Total skor mentah harus 210, kalau tidak: "Cek Kembali Jawaban".
@@ -139,7 +144,8 @@ Dihitung manual oleh operator/skorer; aplikasi hanya menyimpan hasil. Belum ada 
 
 ## 7. Laporan psikogram
 
-- Template: **A4, margin 0,5 inci di keempat sisi, 4 halaman, font tertanam, tanpa header/footer/gambar**. Tata letak tidak boleh berubah. Logo diisi lab sendiri nanti.
+- Template: **A4, margin 0,5 inci di keempat sisi, font tertanam, tanpa header/footer/gambar**. Tata letak tidak boleh berubah. Logo diisi lab sendiri nanti.
+- Jumlah halaman: spesifikasi awal menyebut 4, tetapi template `Template_Laporan_Psikotes_DUMMY.docx` sebenarnya **3 halaman** (metadata Word `Pages = 3`, dan LibreOffice juga 3). Laporan dibandingkan dengan template asli; isi yang jauh lebih panjang dari contoh bisa menjadi 4 halaman. Rincian di `docs/LAPORAN.md`.
 - Pemetaan: identitas; A tingkat kecerdasan (IQ + kategori, tanda X pada 7 kolom); B/C aspek (tanda X pada SR–ST); D gaya belajar; E minat; kesimpulan (asesor); penutup (psikolog + SIPP, Kepala Lab + NIP, kota/tanggal).
 - Ada placeholder "Ananda XXX" dan "20XX" di template.
 - **Cara cetak (lokal):** isi salinan .docx dengan `phpoffice/phpword` (TemplateProcessor), lalu ubah ke PDF memakai **LibreOffice yang dipasang langsung di Windows** (perintah `soffice --headless --convert-to pdf`). Tanpa Docker pada tahap lokal.
@@ -223,7 +229,7 @@ Data psikologis siswa di bawah umur sensitif, **walau aplikasi belum online**:
 7. Revisi tanpa alasan ditolak; revisi dengan alasan tercatat dan dipakai laporan.
 8. Laporan final tidak bisa dibuka kembali tanpa catatan.
 9. Dua operator mengedit data yang sama: ada peringatan konflik.
-10. PDF: A4, margin 0,5 inci, 4 halaman, identik dengan template.
+10. PDF: A4, margin 0,5 inci, jumlah halaman sama dengan template asli (3), identik dengan template.
 11. (V2) RIASEC dengan 107 butir tidak menghasilkan skor.
 12. (V2) EPPS dengan total skor mentah bukan 210 memberi peringatan.
 13. (V2) Hasil aplikasi sama dengan EPPS.xlsx dan RIASEC.xlsx untuk 10 siswa dummy.
@@ -279,6 +285,8 @@ Dikerjakan setelah Versi 1 berjalan baik di lokal. Ringkasan (rincian di Prompt 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` diisi alamat sebenarnya, `APP_KEY` baru.
 - [ ] Database server: pengguna khusus dengan kata sandi kuat (bukan `root`).
 - [ ] Ganti disk file ke penyimpanan objek privat; ujicoba unggah dan unduh.
+- [ ] **Kembalikan aturan hak akses ke aturan proyek: hanya asesor yang boleh merevisi nilai dan menyetujui laporan.** Saat pengembangan admin dibuat lolos semua Gate/Policy (`ADMIN_AKSES_PENUH=true`, lihat `config/akses.php`). Matikan: hapus atau set `false` di `.env`, hapus `Gate::before` di `AppServiceProvider`, lalu pastikan ada tes yang membuktikan admin ditolak untuk revisi dan persetujuan. Admin tetap boleh membuka layar telaah dan laporan hanya untuk melihat, bila itu keputusan akhir.
+- [ ] **Ganti norma CFIT sementara dengan tabel manual resmi.** Selama sumbernya "placeholder", IQ dari norma hanyalah perkiraan. Edit `database/seeders/data/cfit_norma.json` (angka tiap skala dan kelompok usia, ubah "sumber" menjadi "resmi"), jalankan `php artisan db:seed --class=CfitNormSeeder`, dan pastikan tidak ada lagi hasil bertanda norma sementara pada data nyata. Isi juga data Skala 2 bila akan dipakai.
 - [ ] Pasang LibreOffice di server (Docker), ubah `LIBREOFFICE_PATH`, ujicoba PDF identik template.
 - [ ] Batasi percobaan login (rate limiting), sesi aman (`SESSION_SECURE_COOKIE=true`), pertimbangkan 2FA untuk asesor dan admin.
 - [ ] Pencadangan otomatis terenkripsi dan uji pemulihan.

@@ -1,22 +1,22 @@
 @php($user = auth()->user())
 
-<header class="app-topbar">
-    <button type="button" class="app-icon-btn" id="sidebar-toggle" aria-label="Buka atau ciutkan menu">
+<header class="app-topbar" data-area="TOP-1">
+    <button type="button" class="app-icon-btn" id="sidebar-toggle" aria-label="Buka atau ciutkan menu" data-area="TOP-2">
         <i data-lucide="menu"></i>
     </button>
 
-    <label class="app-search">
+    <label class="app-search" data-area="TOP-3">
         <i data-lucide="search"></i>
         <input type="search" placeholder="Cari…" aria-label="Cari">
     </label>
 
     <div class="flex-1"></div>
 
-    <button type="button" class="app-icon-btn" id="fullscreen-toggle" aria-label="Layar penuh">
+    <button type="button" class="app-icon-btn" id="fullscreen-toggle" aria-label="Layar penuh" data-area="TOP-4">
         <i data-lucide="maximize"></i>
     </button>
 
-    <div class="app-dropdown">
+    <div class="app-dropdown" data-area="TOP-5">
         <button type="button" class="app-icon-btn" data-dropdown-toggle aria-label="Notifikasi">
             <i data-lucide="bell"></i>
         </button>
@@ -26,12 +26,16 @@
         </div>
     </div>
 
-    <button type="button" class="app-icon-btn" id="theme-toggle" aria-label="Ganti tema terang atau gelap">
+    <button type="button" class="app-icon-btn" id="area-toggle" aria-label="Tampilkan atau sembunyikan kode area layout" aria-pressed="false" title="Kode area layout" data-area="TOP-6">
+        <i data-lucide="hash"></i>
+    </button>
+
+    <button type="button" class="app-icon-btn" id="theme-toggle" aria-label="Ganti tema terang atau gelap" data-area="TOP-7">
         <span class="theme-icon-light"><i data-lucide="moon"></i></span>
         <span class="theme-icon-dark"><i data-lucide="sun"></i></span>
     </button>
 
-    <div class="app-dropdown">
+    <div class="app-dropdown" data-area="TOP-8">
         <button type="button" class="app-user" data-dropdown-toggle>
             <span class="app-avatar">{{ $user->initials() }}</span>
             <span class="app-user-name">{{ $user->name }}</span>
