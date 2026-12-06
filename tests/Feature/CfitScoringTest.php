@@ -54,15 +54,15 @@ class CfitScoringTest extends TestCase
 
     // ---------------------------------------------------------------- tabel norma
 
-    public function test_tabel_norma_skala_3_memuat_lima_kelompok_dengan_51_angka_masing_masing(): void
+    public function test_tabel_norma_skala_3_memuat_enam_kelompok_dengan_51_angka_masing_masing(): void
     {
-        $this->assertSame(5 * 51, NormCfit::where('skala', 'skala 3')->count());
+        $this->assertSame(6 * 51, NormCfit::where('skala', 'skala 3')->count());
 
         $tabel = $this->cfit->tabelNorma('skala 3');
         // PHP mengubah kunci angka ("13") menjadi int; yang penting urutan dan kode dewasa "17+".
-        $this->assertSame(['13', '14', '15', '16', '17+'], array_map('strval', array_keys($tabel['kelompok'])));
-        $this->assertSame('placeholder', $tabel['sumber']);
-        $this->assertSame('13;0 – 13;11', $tabel['kelompok'][13]['rentang']);
+        $this->assertSame(['13.0', '13.5', '14', '15', '16', '17+'], array_map('strval', array_keys($tabel['kelompok'])));
+        $this->assertSame('campuran', $tabel['sumber']);
+        $this->assertSame('13;0 – 13;4', $tabel['kelompok']['13.0']['rentang']);
         $this->assertSame('17;0 ke atas', $tabel['kelompok']['17+']['rentang']);
 
         foreach ($tabel['kelompok'] as $baris) {
@@ -203,7 +203,7 @@ class CfitScoringTest extends TestCase
         $this->seed(CfitNormSeeder::class);
         $this->seed(CfitNormSeeder::class);
 
-        $this->assertSame(12 * 47 + 5 * 51, NormCfit::count());
+        $this->assertSame(12 * 47 + 6 * 51, NormCfit::count());
     }
 
     public function test_seeder_membuang_kelompok_yang_tidak_ada_lagi_di_berkas(): void
@@ -213,7 +213,7 @@ class CfitScoringTest extends TestCase
         $this->seed(CfitNormSeeder::class);
 
         $this->assertSame(0, NormCfit::where('kelompok', 'lama')->count());
-        $this->assertSame(5 * 51, NormCfit::where('skala', 'skala 3')->count());
+        $this->assertSame(6 * 51, NormCfit::where('skala', 'skala 3')->count());
     }
 
     /** Rumus pengguna: IQ = round(100 + 15 * ((RS - mean) / 6.5)), mean 21/22/23/24/25. */
@@ -238,7 +238,7 @@ class CfitScoringTest extends TestCase
 
         $this->assertSame('17+', $this->cfit->kelompokUsia(self::b(17)));
         $this->assertSame('17+', $this->cfit->kelompokUsia(self::b(45)));
-        $this->assertSame('13', $this->cfit->kelompokUsia(self::b(13)));
+        $this->assertSame('13.0', $this->cfit->kelompokUsia(self::b(13)));
         $this->assertSame('16', $this->cfit->kelompokUsia(self::b(16, 11)));
     }
 

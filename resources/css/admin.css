@@ -706,6 +706,15 @@ textarea.siswa-input {
     max-width: 420px;
 }
 
+/* Nilai yang terisi otomatis dan tidak bisa diubah (mis. dialog Daftar hadir). */
+.siswa-teks-tetap {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    cursor: default;
+}
+
 .siswa-cari .siswa-input {
     height: 38px;
 }
@@ -753,26 +762,31 @@ textarea.siswa-input {
     gap: 8px;
 }
 
-/* PSR-1 muncul seperti jendela folder macOS: membesar dari sudut kanan atas sambil memudar. */
-@keyframes siswa-form-buka {
+/* PSR-1 tampil sebagai pop-up (dialog): muncul di tengah dengan membesar sambil memudar. */
+.siswa-form-pop {
+    width: min(92vw, 460px);
+    max-height: 90vh;
+    padding: 0;
+    overflow: auto;
+}
+
+.siswa-form-pop[open] {
+    animation: siswa-pop-muncul 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes siswa-pop-muncul {
     from {
         opacity: 0;
-        transform: translateY(-12px) scale(0.92);
-        transform-origin: top right;
+        transform: scale(0.95);
     }
     to {
         opacity: 1;
         transform: none;
-        transform-origin: top right;
     }
 }
 
-.siswa-form-buka {
-    animation: siswa-form-buka 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .siswa-form-buka {
+    .siswa-form-pop[open] {
         animation: none;
     }
 }
@@ -854,8 +868,603 @@ textarea.siswa-input {
     color: var(--success);
 }
 
+/* Laman input EPPS: kepala identitas, keterangan kode, dan grid jawaban A/B. */
+.epps-kepala {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .epps-kepala {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+}
+
+/* Semua teks di EPPS-1 seragam 12 px. */
+.epps-kepala,
+.epps-kepala * {
+    font-size: 12px;
+}
+
+.epps-judul {
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+}
+
+/* Tabel informasi peserta: tabel dasar tanpa border dan tanpa latar selang-seling. */
+table.epps-info,
+table.epps-info tbody tr,
+table.epps-info tbody tr:nth-child(even) {
+    background: transparent;
+}
+
+table.epps-info {
+    border-collapse: collapse;
+    border: 0;
+}
+
+table.epps-info th,
+table.epps-info td {
+    border: 0;
+    padding: 3px 8px 3px 0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+table.epps-info th {
+    width: 10rem;
+    font-weight: 600;
+}
+
+.epps-kode {
+    min-width: 16rem;
+    border-radius: 4px;
+    padding: 3px 8px;
+    border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+    background: transparent;
+    color: inherit;
+}
+
+.epps-keterangan-judul {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.epps-keterangan {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Tab Input Jawaban Klien / Hasil. */
+.epps-tab-daftar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    margin-bottom: 1rem;
+}
+
+.epps-tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.epps-tab.is-aktif {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+/*
+ * Kode laman di tengah bilah atas (antara kotak cari dan tombol layar penuh).
+ * Tersembunyi kecuali mode kode area (tombol TOP-6) aktif. Memakai data-area, jadi label area
+ * bawaannya (::after) dimatikan agar badge sendiri yang menjadi penanda.
+ * Gaya berbeda dari label area: berbingkai abu-abu, tanpa isian warna primer.
+ */
+.app-kode-laman {
+    display: none;
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+    background: transparent;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.show-area .app-kode-laman {
+    display: inline-block;
+}
+
+.show-area .app-kode-laman::after {
+    content: none;
+}
+
+/* Breadcrumb di HDR-1 bisa diklik untuk kembali ke laman sebelumnya. */
+.app-breadcrumb-kembali {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.app-breadcrumb-kembali:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* Halaman CFIT: 4 bagian berdampingan (2 kolom di layar kecil). */
+.cfit-bagian-daftar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .cfit-bagian-daftar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.cfit-bagian-judul {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.cfit-butir {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    border-bottom: 0;
+    font-size: 13px;
+}
+
+.cfit-butir:last-child {
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+
+.cfit-nomor {
+    width: 2rem;
+    flex: 0 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+
+.cfit-jawab {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: 0;
+    background: transparent;
+    padding: 4px 2px;
+    color: inherit;
+}
+
+.cfit-jawab:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.epps-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.epps-reset:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.epps-reset svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Grid jawaban: tiap blok 5 baris, berisi 15 kolom; nomor mengalir ke bawah lalu ke kolom berikutnya. */
+.epps-blok {
+    display: grid;
+    grid-template-rows: repeat(5, auto);
+    grid-auto-flow: column;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+
+.epps-butir {
+    display: flex;
+    align-items: stretch;
+    border-right: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    font-size: 13px;
+}
+
+/* Butir yang belum diisi saat simpan: bingkai merah dan ikon peringatan. */
+.epps-butir.is-kosong {
+    box-shadow: inset 0 0 0 1px var(--danger);
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
+}
+
+.epps-ikon-kosong {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    align-self: center;
+    margin-right: 4px;
+    color: var(--danger);
+}
+
+.epps-nomor {
+    width: 2.4rem;
+    flex: 0 0 2.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+
+.epps-jawab {
+    flex: 1 1 auto;
+    min-width: 2rem;
+    width: 100%;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: 0;
+    background: transparent;
+    padding: 4px 2px;
+    color: inherit;
+}
+
+.epps-jawab:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.epps-hasil-ringkas {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 12px;
+}
+
+.epps-hasil-ringkas > div {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0.5rem;
+}
+
+.epps-hasil-ringkas dt {
+    font-weight: 600;
+}
+
+.epps-hasil-ringkas dd {
+    margin: 0;
+}
+
+/* Hasil skoring EPPS (tampilan mengikuti lembar Excel). */
+.epps-hasil-kepala {
+    margin-top: 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 12px;
+}
+
+.epps-hasil-judul {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+table.epps-hasil-info {
+    border-collapse: collapse;
+}
+
+table.epps-hasil-info th,
+table.epps-hasil-info td {
+    border: 0;
+    padding: 2px 8px 2px 0;
+    text-align: left;
+}
+
+table.epps-hasil-info th {
+    width: 9rem;
+    font-weight: 600;
+}
+
+/* Tabel hasil memakai gaya siswa-tabel; kolom nama tidak dipotong dan deskripsi diberi lebar minimum. */
+.epps-hasil-nama {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.epps-hasil-deskripsi {
+    min-width: 18rem;
+}
+
+/* Badge peringatan (kuning) untuk kolom hasil tes yang belum diisi. */
+.siswa-badge-warning {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: color-mix(in srgb, #f1b44c 18%, transparent);
+    color: #c98a1f;
+}
+
 /* Ikon aksi yang tidak bisa dipakai (mis. ubah peserta yang sudah diserahkan). */
 .app-aksi-btn.is-nonaktif {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+/* Semua tabel (setara table-striped): baris genap diberi latar tipis. Berlaku juga untuk tabel baru. */
+table tbody tr:nth-child(even) {
+    background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+
+/* Pengaturan Norma: kartu bergaya "Projects Grid" Skote (logo, judul, deskripsi, lalu footer status). */
+.norma-grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+
+.norma-kartu {
+    background: var(--card);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.norma-kartu-atas {
+    flex: 1;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding: 24px;
+}
+
+.norma-logo {
+    flex: 0 0 90px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.norma-info { min-width: 0; }
+
+.norma-nama {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--heading);
+}
+
+.norma-nama a { color: inherit; text-decoration: none; }
+.norma-nama a:hover { color: var(--primary); }
+
+.norma-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.norma-skala-deret {
+    display: flex;
+    margin-top: 14px;
+}
+
+.norma-skala-bulat {
+    width: 32px;
+    height: 32px;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--card);
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.norma-skala-deret .norma-skala-bulat:first-child { margin-left: 0; }
+
+.norma-kartu-bawah {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.norma-status {
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.norma-status-sementara { background: #f1b44c; }
+.norma-status-resmi { background: var(--success); }
+.norma-status-belum { background: #f46a6a; }
+
+/* Halaman detail: tab Skala 2 / Skala 3 dan tabel. */
+.norma-tab-daftar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.norma-tab {
+    padding: 10px 16px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.norma-tab:hover { color: var(--primary); }
+
+.norma-tab.is-aktif {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.norma-tabel-b th,
+.norma-tabel-b td {
+    white-space: nowrap;
+}
+
+/* Isi hasil skoring (gaya Skote): HDR-1 di atas; SKR-1 dan hasil CFIT sejajar (xl: masing-masing setengah lebar). */
+.skr-form {
+    display: grid;
+    gap: 24px;
+}
+
+.skr-hdr {
+    padding: 14px 20px;
+}
+
+.skr-baris {
+    display: grid;
+    gap: 24px;
+    align-items: stretch;
+}
+
+@media (min-width: 1280px) {
+    .skr-baris {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.skr-kanan {
+    display: grid;
+    min-width: 0;
+}
+
+.skr-kanan > .skr-kartu {
+    height: 100%;
+    align-content: start;
+}
+
+.skr-kartu {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.skr-judul {
+    margin: -20px -20px 0;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.skr-judul h2 {
+    margin: 0;
+}
+
+.skr-judul p {
+    margin: 4px 0 0;
+}
+
+.skr-stat-utama {
+    text-align: center;
+    padding: 12px 0 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.skr-iq-besar {
+    margin: 4px 0;
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--primary);
+}
+
+.skr-stat-daftar {
+    margin: 0;
+}
+
+.skr-stat-daftar > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.skr-stat-daftar dt {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.skr-stat-daftar dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--heading);
+}
+
+/* Warna tombol menurut fungsi: primary (siswa-btn), secondary (siswa-btn-kedua), success (siswa-btn-hijau),
+   info, warning, danger. Semuanya memakai bentuk dasar siswa-btn. */
+.siswa-btn-info {
+    background: #50a5f1;
+    border-color: #50a5f1;
+    color: #fff;
+}
+
+.siswa-btn-warning {
+    background: #f1b44c;
+    border-color: #f1b44c;
+    color: #fff;
+}
+
+.siswa-btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
 }

@@ -5,12 +5,16 @@ use App\Http\Controllers\InstitusiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PanduanController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\NormaController;
 use App\Http\Controllers\PengaturanLabController;
 use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RuangTesController;
 use App\Http\Controllers\SesiTesController;
 use App\Http\Controllers\SkoringController;
+use App\Http\Controllers\SkoringCfitController;
+use App\Http\Controllers\SkoringImporController;
+use App\Http\Controllers\SkoringEppsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -47,6 +51,8 @@ Route::middleware(['auth', 'role:operator|admin'])->group(function () {
 
     Route::get('/institusi', [InstitusiController::class, 'index'])->name('institusi.index');
     Route::post('/institusi', [InstitusiController::class, 'store'])->name('institusi.store');
+    Route::get('/institusi/template-impor', [InstitusiController::class, 'templateImpor'])->name('institusi.template-impor');
+    Route::post('/institusi/impor', [InstitusiController::class, 'impor'])->name('institusi.impor');
     Route::get('/institusi/{school}/ubah', [InstitusiController::class, 'edit'])->name('institusi.edit');
     Route::put('/institusi/{school}', [InstitusiController::class, 'update'])->name('institusi.update');
     Route::delete('/institusi/{school}', [InstitusiController::class, 'destroy'])->name('institusi.destroy');
@@ -72,6 +78,12 @@ Route::middleware(['auth', 'role:operator|admin'])->group(function () {
 Route::middleware(['auth', 'role:skorer|operator|admin'])->prefix('skoring')->name('skoring.')->group(function () {
     Route::get('/', [SkoringController::class, 'index'])->name('index');
     Route::get('/{participant}/lihat', [SkoringController::class, 'lihat'])->name('lihat');
+    Route::get('/impor/template', [SkoringImporController::class, 'templateCfit'])->name('impor.template');
+    Route::post('/impor', [SkoringImporController::class, 'store'])->name('impor');
+    Route::get('/{participant}/epps', [SkoringEppsController::class, 'edit'])->name('epps');
+    Route::put('/{participant}/epps', [SkoringEppsController::class, 'update'])->name('epps.simpan');
+    Route::get('/{participant}/cfit', [SkoringCfitController::class, 'edit'])->name('cfit');
+    Route::put('/{participant}/cfit', [SkoringCfitController::class, 'update'])->name('cfit.simpan');
     Route::delete('/{participant}', [SkoringController::class, 'hapus'])->name('hapus');
     Route::get('/{participant}', [SkoringController::class, 'edit'])->name('edit');
     Route::put('/{participant}', [SkoringController::class, 'update'])->name('update');
@@ -93,6 +105,13 @@ Route::middleware(['auth', 'role:asesor|admin'])->prefix('telaah')->name('telaah
 Route::middleware(['auth', 'role:kepala_lab|asesor|admin'])->prefix('laporan')->name('laporan.')->group(function () {
     Route::get('/', [LaporanController::class, 'index'])->name('index');
     Route::get('/{participant}/pdf', [LaporanController::class, 'cetak'])->name('cetak');
+});
+
+// Pengaturan Norma: daftar norma yang digunakan dan rincian norma CFIT (hanya baca).
+Route::middleware(['auth', 'role:admin|operator'])->group(function () {
+    Route::get('/pengaturan/norma', [NormaController::class, 'index'])->name('pengaturan.norma.index');
+    Route::get('/pengaturan/norma/{kode}', [NormaController::class, 'show'])->name('pengaturan.norma.show');
+    Route::put('/pengaturan/norma/{kode}/kunci', [NormaController::class, 'simpanKunci'])->name('pengaturan.norma.kunci.simpan');
 });
 
 // Pengaturan lab (data penutup laporan): admin dan kepala lab.

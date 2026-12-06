@@ -49,7 +49,7 @@
 
         <table class="meta">
             <tr><td>Tanggal</td><td>:</td><td>{{ ! empty($data['tanggal']) ? \Carbon\Carbon::parse($data['tanggal'])->locale('id')->translatedFormat('l, j F Y') : '' }}</td></tr>
-            <tr><td>Pukul</td><td>:</td><td>{{ $data['pukul'] ?? '' }}</td></tr>
+            <tr><td>Sesi</td><td>:</td><td>{{ ! empty($data['sesi']) ? 'Sesi '.$data['sesi'] : '' }}</td></tr>
             <tr><td>Tempat</td><td>:</td><td>{{ $data['tempat'] ?? '' }}</td></tr>
             <tr><td>Acara</td><td>:</td><td>{{ $data['acara'] ?? '' }}</td></tr>
             <tr><td>Institusi</td><td>:</td><td>{{ $sekolah?->nama }}</td></tr>

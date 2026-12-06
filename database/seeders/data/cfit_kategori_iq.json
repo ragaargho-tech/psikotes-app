@@ -1,0 +1,16 @@
+{
+  "_petunjuk": [
+    "Tabel kategori IQ CFIT untuk tab IQ di Pengaturan Norma > CFIT. Hanya untuk tampilan (referensi).",
+    "Perhitungan hasil masih memakai klasifikasi di cfit_norma.json (tabel categories domain cfit), yang rentangnya berbeda.",
+    "Ubah keduanya bila tabel ini dinyatakan resmi."
+  ],
+  "judul": "Kategori IQ",
+  "baris": [
+    { "skor": "≤ 79", "kategori": "Di bawah rata-rata" },
+    { "skor": "80 – 89", "kategori": "Rata-rata bawah" },
+    { "skor": "90 – 109", "kategori": "Rata-rata" },
+    { "skor": "110 – 119", "kategori": "Rata-rata atas" },
+    { "skor": "120 – 129", "kategori": "Superior" },
+    { "skor": "≥ 130", "kategori": "Sangat superior" }
+  ]
+}

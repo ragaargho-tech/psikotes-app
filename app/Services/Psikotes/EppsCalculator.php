@@ -18,6 +18,20 @@ class EppsCalculator
 
     public const ST = 'ST';
 
+    /**
+     * Usia (tahun saat tes) di bawah batas ini memakai norma mahasiswa (kode 1–2); dari batas ini ke atas memakai
+     * norma dewasa umum (kode 3–4). Nilai ini dugaan awal dan dapat diubah skorer di formulir.
+     */
+    public const BATAS_USIA_MAHASISWA = 25;
+
+    /** Label kode norma sesuai EPPS.xlsx (sheet Jawaban). */
+    public const LABEL_KODE_NORMA = [
+        1 => 'Mahasiswa (Laki-Laki)',
+        2 => 'Mahasiswa (Perempuan)',
+        3 => 'Dewasa Umum (Pria)',
+        4 => 'Dewasa Umum (Wanita)',
+    ];
+
     /** Variabel dengan konversi normal (SR=1 … ST=5). */
     public const VARIABEL_NORMAL = [
         'Achievement', 'Order', 'Autonomy', 'Affiliation',
@@ -138,6 +152,26 @@ class EppsCalculator
             'Tinggi' => 3,
             'Sangat Tinggi' => 2,
             default => throw new InvalidArgumentException("Kategori EPPS tidak dikenal: {$kategori}."),
+        };
+    }
+
+    /**
+     * Kode norma awal dari usia saat tes dan jenis kelamin. Null bila salah satunya belum diketahui, sehingga
+     * skorer wajib memilih sendiri.
+     */
+    public function kodeNormaDefault(?int $usiaTahun, ?string $jenisKelamin): ?int
+    {
+        if ($usiaTahun === null || ! in_array($jenisKelamin, ['L', 'P'], true)) {
+            return null;
+        }
+
+        $mahasiswa = $usiaTahun < self::BATAS_USIA_MAHASISWA;
+
+        return match (true) {
+            $mahasiswa && $jenisKelamin === 'L' => 1,
+            $mahasiswa => 2,
+            $jenisKelamin === 'L' => 3,
+            default => 4,
         };
     }
 

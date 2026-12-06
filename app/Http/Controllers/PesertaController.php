@@ -72,7 +72,7 @@ class PesertaController extends Controller
             'tabel' => 'students',
             'record_id' => null,
             'data_lama' => null,
-            'data_baru' => array_intersect_key($hasil, array_flip(['dibaca', 'ditambah', 'dilewati', 'kelas_baru'])),
+            'data_baru' => array_intersect_key($hasil, array_flip(['dibaca', 'ditambah', 'dilewati', 'kelas_baru', 'institusi_baru'])),
         ]);
 
         return redirect()->route('peserta.index', $this->filterDariForm($request))->with('impor', $hasil);

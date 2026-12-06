@@ -23,7 +23,7 @@
                 <div class="flex items-center gap-2">
                     <span class="status-badge status-{{ $participant->status }}">{{ $participant->labelStatus() }}</span>
                     @if ($participant->status === \App\Models\TestParticipant::STATUS_DRAF)
-                        <a href="{{ route('skoring.edit', $participant) }}" class="siswa-btn siswa-btn-hijau">Isi hasil</a>
+                        <a href="{{ route('skoring.edit', $participant) }}" class="siswa-btn">Isi hasil</a>
                     @endif
                     <a href="{{ route('skoring.index') }}" class="siswa-btn siswa-btn-kedua">Kembali</a>
                 </div>

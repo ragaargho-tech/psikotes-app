@@ -18,8 +18,8 @@
         </div>
 
         <div class="mt-5 flex justify-end gap-2">
-            <button type="button" class="rounded border px-4 py-2 text-sm font-semibold" data-tutup-dialog>Batal</button>
-            <button type="submit" class="rounded px-4 py-2 text-sm font-semibold text-white" style="background: var(--danger);">Ya, hapus</button>
+            <button type="button" class="siswa-btn siswa-btn-kedua" data-tutup-dialog>Batal</button>
+            <button type="submit" class="siswa-btn siswa-btn-danger">Ya, hapus</button>
         </div>
     </form>
 </dialog>

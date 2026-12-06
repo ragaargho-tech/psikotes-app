@@ -13,6 +13,26 @@
     @endif
     @error('hapus') <p class="app-danger mb-4 text-sm">{{ $message }}</p> @enderror
 
+    @if (session('impor'))
+        @php($impor = session('impor'))
+        <div class="app-card mb-4 text-sm" style="border-color: var(--success);">
+            <p class="m-0">
+                Dibaca {{ $impor['dibaca'] }} baris: <strong>{{ $impor['ditambah'] }}</strong> institusi ditambahkan,
+                {{ $impor['dilewati'] }} dilewati.
+            </p>
+            @if (! empty($impor['galat']))
+                <ul class="mt-2 mb-0 list-disc pl-5 app-danger">
+                    @foreach (array_slice($impor['galat'], 0, 20) as $galat)
+                        <li>{{ $galat }}</li>
+                    @endforeach
+                </ul>
+                @if (count($impor['galat']) > 20)
+                    <p class="mt-1 mb-0">dan {{ count($impor['galat']) - 20 }} galat lainnya.</p>
+                @endif
+            @endif
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="app-card lg:col-span-1" data-area="INS-1">
             <h2 class="mb-4">{{ $ubah ? 'Ubah institusi' : 'Tambah institusi' }}</h2>
@@ -44,11 +64,11 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">
+                    <button type="submit" class="siswa-btn">
                         {{ $ubah ? 'Simpan perubahan' : 'Simpan institusi' }}
                     </button>
                     @if ($ubah)
-                        <a href="{{ route('institusi.index') }}" class="rounded border px-4 py-2 font-semibold">Batal</a>
+                        <a href="{{ route('institusi.index') }}" class="siswa-btn siswa-btn-kedua">Batal</a>
                     @endif
                 </div>
             </form>
@@ -80,7 +100,7 @@
                             @error('kelas_angkatan') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
                         </div>
                         <div class="col-span-2">
-                            <button type="submit" class="rounded border px-4 py-2 text-sm font-semibold">Tambah kelas</button>
+                            <button type="submit" class="siswa-btn siswa-btn-hijau">Tambah kelas</button>
                         </div>
                     </form>
                 </div>
@@ -93,11 +113,14 @@
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="m-0">Daftar institusi</h2>
 
-                <form method="GET" action="{{ route('institusi.index') }}" class="flex gap-2">
-                    <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau alamat" aria-label="Cari institusi"
-                           class="w-56 rounded border px-3 py-2 text-sm">
-                    <button type="submit" class="rounded border px-3 py-2 text-sm font-semibold">Cari</button>
-                </form>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-buka-dialog="dialog-impor-institusi" class="siswa-btn siswa-btn-info">Impor Excel</button>
+                    <form method="GET" action="{{ route('institusi.index') }}" class="flex gap-2">
+                        <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau alamat" aria-label="Cari institusi"
+                               class="w-56 rounded border px-3 py-2 text-sm">
+                        <button type="submit" class="siswa-btn">Cari</button>
+                    </form>
+                </div>
             </div>
 
             @if ($institusi->isEmpty())
@@ -140,10 +163,50 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-4">{{ $institusi->links() }}</div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <x-info-hasil :daftar="$institusi" />
+                    {{ $institusi->links() }}
+                </div>
             @endif
         </div>
     </div>
 
+    {{-- Dialog impor institusi: unduh template atau impor berkas Excel. --}}
+    <dialog id="dialog-impor-institusi" class="app-dialog" data-area="DLG-IMP-INS" aria-labelledby="dialog-impor-institusi-judul">
+        <form method="POST" action="{{ route('institusi.impor') }}" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+
+            <div class="flex items-start justify-between gap-3">
+                <h2 id="dialog-impor-institusi-judul" class="m-0 text-base font-semibold">Impor institusi dari Excel</h2>
+                <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+            </div>
+
+            <p class="app-muted text-sm">
+                Isi kolom <strong>Nama Institusi</strong> (wajib). Kolom <strong>Jenis</strong> (Sekolah atau Perorangan) dan
+                <strong>Alamat</strong> boleh dikosongkan. Institusi yang namanya sudah ada akan dilewati.
+            </p>
+
+            <div>
+                <label for="berkas-impor-institusi" class="mb-1 block text-sm font-semibold">Berkas Excel (.xlsx, .xls, .csv)</label>
+                <input id="berkas-impor-institusi" name="berkas" type="file" accept=".xlsx,.xls,.csv" required class="w-full text-sm">
+                @error('berkas') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2">
+                <a href="{{ route('institusi.template-impor') }}" class="siswa-btn siswa-btn-info">Unduh template</a>
+                <button type="submit" class="siswa-btn">Impor</button>
+            </div>
+        </form>
+    </dialog>
+
     <x-konfirmasi-hapus />
+
+    <script>
+        // Dialog impor: dibuka dari tombol, ditutup dari tombol atau klik latar.
+        const dialogImporInstitusi = document.getElementById('dialog-impor-institusi');
+        document.querySelector('[data-buka-dialog="dialog-impor-institusi"]')?.addEventListener('click', () => dialogImporInstitusi.showModal());
+        dialogImporInstitusi.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+            tombol.addEventListener('click', () => dialogImporInstitusi.close());
+        });
+    </script>
 </x-layouts.app>

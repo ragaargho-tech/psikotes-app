@@ -20,7 +20,7 @@
             <div class="siswa-alert siswa-alert-sukses">
                 <p class="m-0">
                     Dibaca {{ $impor['dibaca'] }} baris: <strong>{{ $impor['ditambah'] }}</strong> siswa ditambahkan,
-                    {{ $impor['dilewati'] }} dilewati, {{ $impor['kelas_baru'] }} kelas baru dibuat.
+                    {{ $impor['dilewati'] }} dilewati, {{ $impor['institusi_baru'] }} institusi baru dan {{ $impor['kelas_baru'] }} kelas baru dibuat.
                 </p>
                 @if (! empty($impor['galat']))
                     <ul class="siswa-alert-galat">
@@ -78,7 +78,7 @@
 
                 <p class="siswa-sub m-0">
                     Kolom di baris pertama: <strong>Nama</strong>, <strong>NISN</strong>, <strong>Institusi</strong>, <strong>Kelas</strong>, <strong>JK</strong> (L/P), <strong>Tanggal Lahir</strong>.
-                    Nama, Institusi, dan JK wajib. Institusi harus sudah ada di menu Institusi. Kelas yang belum ada akan dibuat otomatis.
+                    Nama, Institusi, dan JK wajib. Institusi dan kelas yang belum ada akan dibuat otomatis.
                     Siswa dengan NISN yang sudah ada di institusi yang sama dilewati. Unduh template untuk format yang benar.
                 </p>
 
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="flex flex-wrap justify-end gap-2">
-                    <a href="{{ route('peserta.template-impor') }}" class="siswa-btn siswa-btn-kedua">Unduh template</a>
+                    <a href="{{ route('peserta.template-impor') }}" class="siswa-btn siswa-btn-info">Unduh template</a>
                     <button type="submit" class="siswa-btn">Impor</button>
                 </div>
             </form>
@@ -97,7 +97,7 @@
 
         {{-- PSR-2 di kiri, PSR-1 di kanan. Tanpa formulir, daftar melebar penuh. --}}
         <div class="grid gap-6 lg:grid-cols-12">
-            <div class="siswa-kartu min-w-0 {{ $formTerbuka ? 'lg:col-span-8' : 'lg:col-span-12' }}" data-area="PSR-2" id="daftar-siswa">
+            <div class="siswa-kartu min-w-0 lg:col-span-12" data-area="PSR-2" id="daftar-siswa">
                 <div class="siswa-toolbar">
                     <h2 class="sr-only">Daftar siswa</h2>
 
@@ -105,11 +105,11 @@
                         @if ($filterSekolah !== null) <input type="hidden" name="sekolah" value="{{ $filterSekolah }}"> @endif
                         @if ($filterKelas !== null) <input type="hidden" name="kelas" value="{{ $filterKelas }}"> @endif
                         <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NISN" aria-label="Cari siswa" class="siswa-input">
-                        <button type="submit" class="siswa-btn siswa-btn-kedua">Cari</button>
+                        <button type="submit" class="siswa-btn">Cari</button>
                     </form>
 
                     <div class="siswa-aksi-toolbar">
-                        <button type="button" class="siswa-btn siswa-btn-kedua" data-buka-dialog="dialog-impor">Impor Excel</button>
+                        <button type="button" class="siswa-btn siswa-btn-info" data-buka-dialog="dialog-impor">Impor Excel</button>
                         <button type="button" class="siswa-btn siswa-btn-hijau" data-toggle-form aria-expanded="{{ $formTerbuka ? 'true' : 'false' }}" aria-controls="form-siswa">
                             <span data-label-toggle>{{ $formTerbuka ? 'Tutup form' : '+ Tambah siswa' }}</span>
                         </button>
@@ -165,17 +165,24 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="p-4">{{ $siswa->links() }}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                        <x-info-hasil :daftar="$siswa" />
+                        {{ $siswa->links() }}
+                    </div>
                 @endif
             </div>
 
-            {{-- PSR-1: formulir tambah atau ubah siswa. Muncul dengan animasi saat tombol "+ Tambah siswa" diklik. --}}
-            <div class="siswa-kartu lg:col-span-4" data-area="PSR-1" id="form-siswa" @unless ($formTerbuka) hidden @endunless>
+            {{-- PSR-1: formulir tambah atau ubah siswa, tampil sebagai pop-up (dialog). Dibuka lewat tombol "+ Tambah siswa". --}}
+            <dialog id="form-siswa" class="app-dialog siswa-dialog siswa-form-pop" data-area="PSR-1" aria-labelledby="form-siswa-judul" @if ($formTerbuka) data-buka-awal @endif>
+            <div class="siswa-kartu">
                 <div class="siswa-kartu-judul">
-                    <h2>{{ $ubah ? 'Ubah siswa' : 'Tambah siswa' }}</h2>
-                    @if ($ubah)
-                        <a href="{{ route('peserta.index') }}" class="siswa-btn siswa-btn-kedua">Batal</a>
-                    @endif
+                    <h2 id="form-siswa-judul">{{ $ubah ? 'Ubah siswa' : 'Tambah siswa' }}</h2>
+                    <div class="flex items-center gap-2">
+                        @if ($ubah)
+                            <a href="{{ route('peserta.index') }}" class="siswa-btn siswa-btn-kedua">Batal</a>
+                        @endif
+                        <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+                    </div>
                 </div>
 
                 <form method="POST" action="{{ $ubah ? route('peserta.update', $ubah) : route('peserta.store') }}" class="siswa-kartu-isi space-y-4">
@@ -248,6 +255,7 @@
                     </div>
                 </form>
             </div>
+            </dialog>
         </div>
     </div>
 
@@ -288,34 +296,47 @@
             });
             perbaruiKelas();
 
-            // Tombol "+ Tambah siswa" sekaligus tombol tutup: membuka PSR-1 dengan animasi, atau menutupnya.
+            // Tombol "+ Tambah siswa" membuka PSR-1 sebagai pop-up; tombol yang sama juga menutupnya.
             const formSiswa = document.getElementById('form-siswa');
-            const daftarSiswa = document.getElementById('daftar-siswa');
             const tombolToggle = document.querySelector('[data-toggle-form]');
             const labelToggle = document.querySelector('[data-label-toggle]');
 
-            const tampilkanForm = (tampil, animasi) => {
-                if (tampil && animasi) {
-                    formSiswa.hidden = false;
-                    formSiswa.classList.remove('siswa-form-buka');
-                    void formSiswa.offsetWidth; // memulai ulang animasi
-                    formSiswa.classList.add('siswa-form-buka');
-                    formSiswa.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                } else {
-                    formSiswa.hidden = !tampil;
-                }
-                daftarSiswa.classList.toggle('lg:col-span-8', tampil);
-                daftarSiswa.classList.toggle('lg:col-span-12', !tampil);
-                tombolToggle.setAttribute('aria-expanded', String(tampil));
-                labelToggle.textContent = tampil ? 'Tutup form' : '+ Tambah siswa';
-                if (tampil) {
-                    document.getElementById('nama')?.focus();
-                }
+            const perbaruiTombol = (buka) => {
+                tombolToggle.setAttribute('aria-expanded', String(buka));
+                labelToggle.textContent = buka ? 'Tutup form' : '+ Tambah siswa';
             };
 
+            const bukaForm = () => {
+                formSiswa.showModal();
+                perbaruiTombol(true);
+                document.getElementById('nama')?.focus();
+            };
+
+            const tutupForm = () => formSiswa.close();
+
             tombolToggle?.addEventListener('click', () => {
-                tampilkanForm(formSiswa.hidden, true);
+                if (formSiswa.open) {
+                    tutupForm();
+                } else {
+                    bukaForm();
+                }
             });
+
+            // Tutup dari tombol ×, Batal, Esc, atau klik latar: label tombol ikut berubah.
+            formSiswa.addEventListener('close', () => perbaruiTombol(false));
+            formSiswa.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', tutupForm);
+            });
+            formSiswa.addEventListener('click', (event) => {
+                if (event.target === formSiswa) {
+                    tutupForm();
+                }
+            });
+
+            // Dibuka otomatis saat mengubah siswa atau saat ada galat validasi.
+            if (formSiswa.hasAttribute('data-buka-awal')) {
+                bukaForm();
+            }
 
             // Dialog impor (elemen dialog): dibuka dari tombol, ditutup dari tombol atau klik latar.
             const dialogImpor = document.getElementById('dialog-impor');

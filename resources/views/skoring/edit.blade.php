@@ -10,83 +10,96 @@
         <div class="app-card mb-4"><p class="app-danger text-sm">{{ $message }}</p></div>
     @enderror
 
-    <form method="POST" action="{{ route('skoring.update', $participant) }}" class="space-y-6">
+    <form method="POST" action="{{ route('skoring.update', $participant) }}" class="skr-form">
         @csrf
         @method('PUT')
         <input type="hidden" name="versi" value="{{ old('versi', $versi) }}">
 
-        <section class="app-card space-y-4" data-area="SKR-1">
-            <h2>1. CFIT (tes IQ)</h2>
-            <p class="app-muted text-sm">Pilih skala CFIT yang dipakai, lalu isi skor mentah tiap subtes (0 sampai jumlah soal subtes). Total, kelompok usia, dan IQ dihitung otomatis dari tabel norma.</p>
-
-            @php($skalaAwal = old('cfit.skala', $skalaTerpilih))
-            @php($batasAwal = $skalaCfit[$skalaAwal]['batas'] ?? [])
-
-            <div class="md:w-1/2">
-                <label for="cfit_skala" class="mb-1 block text-sm font-semibold">Skala CFIT</label>
-                <select id="cfit_skala" name="cfit[skala]" class="w-full rounded border px-3 py-2">
-                    @foreach ($skalaCfit as $kode => $skala)
-                        <option value="{{ $kode }}" @selected($skalaAwal === $kode) @disabled(! $skala['aktif'])>
-                            {{ $skala['label'] }}@if (! $skala['aktif']) (data belum tersedia)@endif
-                        </option>
-                    @endforeach
-                </select>
-                @error('cfit.skala') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
-            </div>
-
-            <p class="text-sm" id="cfit-usia-info"></p>
-
-            <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-                @foreach ([1, 2, 3, 4] as $nomor)
-                    <div>
-                        <label for="subtes_{{ $nomor }}" class="mb-1 block text-sm font-semibold">Subtes {{ $nomor }}<span class="cfit-nama">{{ isset($skalaCfit[$skalaAwal]['namaSubtes'][$nomor]) ? ' '.$skalaCfit[$skalaAwal]['namaSubtes'][$nomor] : '' }}</span> <span class="cfit-rentang">(0–{{ $batasAwal[$nomor] ?? '?' }})</span></label>
-                        <input id="subtes_{{ $nomor }}" name="cfit[subtes_{{ $nomor }}]" type="number" min="0" max="{{ $batasAwal[$nomor] ?? '' }}"
-                               data-nomor="{{ $nomor }}"
-                               value="{{ old("cfit.subtes_$nomor", $cfit->{"subtes_$nomor"} ?? '') }}"
-                               class="cfit-input w-full rounded border px-3 py-2">
-                        @error("cfit.subtes_$nomor") <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="md:w-1/2">
-                <label for="iq_manual" class="mb-1 block text-sm font-semibold">IQ manual (opsional)</label>
-                <input id="iq_manual" name="cfit[iq_manual]" type="number" min="0" max="200"
-                       value="{{ old('cfit.iq_manual', ($cfit && $cfit->asalIq() === \App\Models\CfitResult::IQ_MANUAL) ? $cfit->iq_manual : '') }}"
-                       class="w-full rounded border px-3 py-2">
-                <p class="app-muted mt-1 text-xs">Kosongkan agar IQ diambil dari tabel norma. Bila diisi, angka ini yang dipakai.</p>
-                @error('cfit.iq_manual') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
-            </div>
-
-            {{-- Kartu hasil skoring: nilai awal dari data tersimpan, diperbarui langsung saat isian berubah. --}}
-            <div class="rounded border p-4" id="cfit-kartu">
-                <p class="mb-3 text-sm font-semibold">Hasil skoring CFIT</p>
-                <div class="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-                    <div>
-                        <p class="app-muted m-0">Total skor mentah</p>
-                        <p class="m-0 text-xl font-semibold"><span id="cfit-total">{{ $hasilCfit['totalRS'] ?? '-' }}</span> <span class="app-muted text-sm font-normal">/ <span id="cfit-total-maks">{{ array_sum($batasAwal) }}</span></span></p>
-                    </div>
-                    <div>
-                        <p class="app-muted m-0">Kelompok usia</p>
-                        <p class="m-0 text-xl font-semibold" id="cfit-kelompok">{{ $hasilCfit['kelompokUsia'] ?? '-' }}</p>
-                    </div>
-                    <div>
-                        <p class="app-muted m-0">Skor IQ</p>
-                        <p class="m-0 text-xl font-semibold" id="cfit-iq">{{ $cfit?->iq_manual ?? ($hasilCfit['skorIQ'] ?? '-') }}</p>
-                    </div>
-                    <div>
-                        <p class="app-muted m-0">Kategori</p>
-                        <p class="m-0 font-semibold" id="cfit-kategori">{{ $hasilCfit['kategoriIQ'] ?? '-' }}</p>
-                    </div>
-                </div>
-                <p class="mt-3 text-sm font-semibold" id="cfit-sumber" style="color: var(--danger);"></p>
-                <p class="app-muted mt-1 text-xs" id="cfit-catatan"></p>
-            </div>
+        {{-- HDR-1: informasi peserta yang dihitung dari tanggal lahir. --}}
+        <section class="app-card skr-hdr" data-area="HDR-1">
+            <p class="text-sm m-0" id="cfit-usia-info"></p>
         </section>
 
-        <section class="app-card space-y-4" data-area="SKR-2">
-            <h2>2. EPPS</h2>
-            <p class="app-muted text-sm">Pilih kategori tiap variabel dari daftar. Konsistensi dihitung dari skor match dan kelompok norma.</p>
+        <div class="skr-baris">
+            <section class="app-card skr-kartu" data-area="SKR-1">
+                <div class="skr-judul">
+                    <h2>1. CFIT (tes IQ)</h2>
+                    <p class="app-muted text-sm">Pilih skala, lalu isi skor mentah tiap subtes (0 sampai jumlah soal subtes). Total, kelompok usia, dan IQ dihitung otomatis dari tabel norma.</p>
+                </div>
+
+                @php($skalaAwal = old('cfit.skala', $skalaTerpilih))
+                @php($batasAwal = $skalaCfit[$skalaAwal]['batas'] ?? [])
+
+                <div>
+                    <label for="cfit_skala" class="mb-1 block text-sm font-semibold">Skala CFIT</label>
+                    <select id="cfit_skala" name="cfit[skala]" class="w-full rounded border px-3 py-2">
+                        @foreach ($skalaCfit as $kode => $skala)
+                            <option value="{{ $kode }}" @selected($skalaAwal === $kode) @disabled(! $skala['aktif'])>
+                                {{ $skala['label'] }}@if (! $skala['aktif']) (data belum tersedia)@endif
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('cfit.skala') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    @foreach ([1, 2, 3, 4] as $nomor)
+                        <div>
+                            <label for="subtes_{{ $nomor }}" class="mb-1 block text-sm font-semibold">Subtes {{ $nomor }}<span class="cfit-nama">{{ isset($skalaCfit[$skalaAwal]['namaSubtes'][$nomor]) ? ' '.$skalaCfit[$skalaAwal]['namaSubtes'][$nomor] : '' }}</span> <span class="cfit-rentang">(0–{{ $batasAwal[$nomor] ?? '?' }})</span></label>
+                            <input id="subtes_{{ $nomor }}" name="cfit[subtes_{{ $nomor }}]" type="number" min="0" max="{{ $batasAwal[$nomor] ?? '' }}"
+                                   data-nomor="{{ $nomor }}"
+                                   value="{{ old("cfit.subtes_$nomor", $cfit->{"subtes_$nomor"} ?? '') }}"
+                                   class="cfit-input w-full rounded border px-3 py-2">
+                            @error("cfit.subtes_$nomor") <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
+                        </div>
+                    @endforeach
+                </div>
+
+                <div>
+                    <label for="iq_manual" class="mb-1 block text-sm font-semibold">IQ manual (opsional)</label>
+                    <input id="iq_manual" name="cfit[iq_manual]" type="number" min="0" max="200"
+                           value="{{ old('cfit.iq_manual', ($cfit && $cfit->asalIq() === \App\Models\CfitResult::IQ_MANUAL) ? $cfit->iq_manual : '') }}"
+                           class="w-full rounded border px-3 py-2">
+                    <p class="app-muted mt-1 text-xs">Kosongkan agar IQ diambil dari tabel norma. Bila diisi, angka ini yang dipakai.</p>
+                    @error('cfit.iq_manual') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
+                </div>
+            </section>
+
+            {{-- Hasil skoring CFIT: nilai awal dari data tersimpan, diperbarui langsung saat isian berubah. --}}
+            <aside class="skr-kanan">
+                <section class="app-card skr-kartu" id="cfit-kartu" data-area="SKR-HASIL">
+                    <div class="skr-judul">
+                        <h2>Hasil skoring CFIT</h2>
+                    </div>
+
+                    <div class="skr-stat-utama">
+                        <p class="app-muted m-0 text-xs">Skor IQ</p>
+                        <p class="skr-iq-besar" id="cfit-iq">{{ $cfit?->iq_manual ?? ($hasilCfit['skorIQ'] ?? '-') }}</p>
+                        <p class="m-0 text-sm font-semibold" id="cfit-kategori">{{ $hasilCfit['kategoriIQ'] ?? '-' }}</p>
+                    </div>
+
+                    <dl class="skr-stat-daftar">
+                        <div>
+                            <dt>Total skor mentah</dt>
+                            <dd><span id="cfit-total">{{ $hasilCfit['totalRS'] ?? '-' }}</span> <span class="app-muted text-sm font-normal">/ <span id="cfit-total-maks">{{ array_sum($batasAwal) }}</span></span></dd>
+                        </div>
+                        <div>
+                            <dt>Kelompok usia</dt>
+                            <dd id="cfit-kelompok">{{ $hasilCfit['kelompokUsia'] ?? '-' }}</dd>
+                        </div>
+                    </dl>
+
+                    <p class="mt-3 mb-0 text-sm font-semibold" id="cfit-sumber" style="color: var(--danger);"></p>
+                    <p class="app-muted mt-1 mb-0 text-xs" id="cfit-catatan"></p>
+                </section>
+            </aside>
+        </div>
+
+        <section class="app-card skr-kartu" data-area="SKR-2">
+            <div class="skr-judul">
+                <h2>2. EPPS</h2>
+                <p class="app-muted text-sm">Pilih kategori tiap variabel dari daftar. Konsistensi dihitung dari skor match dan kelompok norma.</p>
+            </div>
 
             <div class="grid gap-3 md:grid-cols-2">
                 <div>
@@ -120,9 +133,11 @@
             </div>
         </section>
 
-        <section class="app-card space-y-4" data-area="SKR-3">
-            <h2>3. Gaya belajar</h2>
-            <p class="app-muted text-sm">Tiga angka harus berjumlah 30.</p>
+        <section class="app-card skr-kartu" data-area="SKR-3">
+            <div class="skr-judul">
+                <h2>3. Gaya belajar</h2>
+                <p class="app-muted text-sm">Tiga angka harus berjumlah 30.</p>
+            </div>
 
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 @foreach (['visual' => 'Visual', 'auditori' => 'Auditori', 'kinestetik' => 'Kinestetik'] as $kunci => $judul)
@@ -138,8 +153,10 @@
             @error('gaya') <p class="app-danger text-sm">{{ $message }}</p> @enderror
         </section>
 
-        <section class="app-card space-y-4" data-area="SKR-4">
-            <h2>4. Minat (RIASEC)</h2>
+        <section class="app-card skr-kartu" data-area="SKR-4">
+            <div class="skr-judul">
+                <h2>4. Minat (RIASEC)</h2>
+            </div>
 
             <div class="grid gap-3 md:grid-cols-3">
                 @foreach (['minat_1' => 'Minat 1', 'minat_2' => 'Minat 2', 'minat_3' => 'Minat 3'] as $kunci => $judul)
@@ -182,7 +199,7 @@
         </section>
 
         <div class="flex items-center gap-3">
-            <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Simpan hasil</button>
+            <button type="submit" class="siswa-btn">Simpan hasil</button>
             <a href="{{ route('skoring.index') }}" class="app-muted text-sm">Kembali ke daftar</a>
         </div>
     </form>
@@ -198,7 +215,7 @@
             <form method="POST" action="{{ route('skoring.serahkan', $participant) }}">
                 @csrf
                 <input type="hidden" name="versi" value="{{ $versi }}">
-                <button type="submit" class="rounded border px-4 py-2 font-semibold">Serahkan untuk ditelaah</button>
+                <button type="submit" class="siswa-btn siswa-btn-warning">Serahkan untuk ditelaah</button>
             </form>
         @else
             <p class="app-muted text-sm">Simpan hasil CFIT, EPPS, gaya belajar, dan minat lebih dulu sebelum diserahkan.</p>

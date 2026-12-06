@@ -226,10 +226,19 @@ class CfitScoringService
         return CfitScale::query()->orderBy('skala')->get()->keyBy('skala');
     }
 
-    /** Skala yang boleh dipilih (aktif). @return array<int, string> kode skala */
+    /** Skala yang boleh dipilih: aktif dan sudah punya norma. @return array<int, string> kode skala */
     public function kodeSkalaAktif(): array
     {
-        return CfitScale::query()->where('aktif', true)->orderBy('skala')->pluck('skala')->all();
+        return CfitScale::query()->where('aktif', true)->orderBy('skala')->pluck('skala')
+            ->filter(fn (string $kode) => $this->punyaNorma($kode))
+            ->values()
+            ->all();
+    }
+
+    /** Skala punya norma bila ada minimal satu baris norma di norms_cfit untuk skala itu. */
+    private function punyaNorma(string $skala): bool
+    {
+        return NormCfit::query()->where('skala', $skala)->exists();
     }
 
     /**
@@ -300,16 +309,18 @@ class CfitScoringService
         $data = [];
 
         foreach ($this->daftarSkala() as $kode => $skala) {
-            $usiaMinimal = $skala->aktif ? $this->usiaMinimal($kode) : null;
+            // Skala tanpa norma diperlakukan seperti belum aktif: tidak bisa dipilih, IQ harus diisi manual.
+            $tersedia = $skala->aktif && $this->punyaNorma($kode);
+            $usiaMinimal = $tersedia ? $this->usiaMinimal($kode) : null;
 
             $data[$kode] = [
                 'label' => $skala->label,
-                'aktif' => $skala->aktif,
-                'batas' => $skala->aktif ? $skala->batasPerSubtes() : [],
+                'aktif' => $tersedia,
+                'batas' => $tersedia ? $skala->batasPerSubtes() : [],
                 'namaSubtes' => $skala->namaPerSubtes(),
                 'usiaMinimal' => $usiaMinimal,
                 'usiaMinimalTeks' => $usiaMinimal !== null ? $this->formatUsia($usiaMinimal) : null,
-                'norma' => $skala->aktif ? $this->tabelNorma($kode) : ['sumber' => null, 'kelompok' => []],
+                'norma' => $tersedia ? $this->tabelNorma($kode) : ['sumber' => null, 'kelompok' => []],
             ];
         }
 
@@ -332,6 +343,10 @@ class CfitScoringService
 
         if (! $dataSkala->aktif) {
             throw new InvalidArgumentException("{$dataSkala->label} belum punya data (belum aktif).");
+        }
+
+        if (! $this->punyaNorma($skala)) {
+            throw new InvalidArgumentException("{$dataSkala->label} belum punya norma. Isi IQ manual atau pilih skala lain.");
         }
 
         return $dataSkala;

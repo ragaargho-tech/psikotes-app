@@ -59,31 +59,7 @@
             <div class="siswa-toolbar">
                 <h2 class="sr-only">Daftar siswa dan sesi tes</h2>
 
-                <form method="GET" action="{{ route('sesi-tes.index') }}" class="siswa-cari">
-                    @foreach (['sekolah', 'kelas', 'sesi', 'sort', 'dir', 'per_page'] as $nama)
-                        @if ($parameter[$nama] ?? null) <input type="hidden" name="{{ $nama }}" value="{{ $parameter[$nama] }}"> @endif
-                    @endforeach
-                    <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NISN" aria-label="Cari siswa" class="siswa-input">
-                    <button type="submit" class="siswa-btn siswa-btn-kedua">Cari</button>
-                </form>
-
-                <div class="siswa-aksi-toolbar">
-                    <button type="button" class="siswa-ikon-btn" id="btn-salin-tabel" title="Salin tabel" aria-label="Salin tabel">
-                        <i data-lucide="copy"></i>
-                    </button>
-                    <a href="{{ route('sesi-tes.excel', collect($parameter)->except(['page', 'per_page'])->filter(fn ($v) => $v !== null && $v !== '')->all()) }}" class="siswa-ikon-btn" title="Unduh Excel sesuai filter" aria-label="Unduh Excel sesuai filter">
-                        <i data-lucide="download"></i>
-                    </a>
-                    <button type="button" class="siswa-btn siswa-btn-kedua" data-aksi-massal="tanggal">Set Tanggal Tes</button>
-                    <button type="button" class="siswa-btn siswa-btn-kedua" data-aksi-massal="sesi">Set Sesi</button>
-                    <button type="button" class="siswa-btn siswa-btn-kedua" data-aksi-massal="ruang">Set Ruang Tes</button>
-                    @if ($filterSekolah !== null)
-                        <button type="button" class="siswa-btn siswa-btn-kedua" data-buka-dialog="dialog-daftar-hadir">Daftar hadir</button>
-                    @endif
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 px-5 pb-4">
+                <div class="flex flex-wrap items-center gap-3">
                 <form method="GET" action="{{ route('sesi-tes.index') }}" class="flex items-center gap-2" id="form-per-halaman">
                     @foreach (['sekolah', 'kelas', 'cari', 'sesi', 'sort', 'dir'] as $nama)
                         @if ($parameter[$nama] ?? null) <input type="hidden" name="{{ $nama }}" value="{{ $parameter[$nama] }}"> @endif
@@ -96,16 +72,40 @@
                     </select>
                     <span class="siswa-sub">data</span>
                 </form>
-                <div class="flex items-center gap-3">
+
+                <form method="GET" action="{{ route('sesi-tes.index') }}" class="siswa-cari">
+                    @foreach (['sekolah', 'kelas', 'sesi', 'sort', 'dir', 'per_page'] as $nama)
+                        @if ($parameter[$nama] ?? null) <input type="hidden" name="{{ $nama }}" value="{{ $parameter[$nama] }}"> @endif
+                    @endforeach
+                    <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NISN" aria-label="Cari siswa" class="siswa-input">
+                    <button type="submit" class="siswa-btn">Cari</button>
+                </form>
+                </div>
+
+                <div class="siswa-aksi-toolbar">
+                    <button type="button" class="siswa-btn" data-aksi-massal="tanggal">Set Tanggal Tes</button>
+                    <button type="button" class="siswa-btn" data-aksi-massal="sesi">Set Sesi</button>
+                    <button type="button" class="siswa-btn" data-aksi-massal="ruang">Set Ruang Tes</button>
+                    @if ($filterSekolah !== null)
+                        <button type="button" class="siswa-btn siswa-btn-info" data-buka-dialog="dialog-daftar-hadir">Daftar hadir</button>
+                    @endif
+                    <button type="button" class="siswa-ikon-btn" id="btn-salin-tabel" title="Salin tabel" aria-label="Salin tabel">
+                        <i data-lucide="copy"></i>
+                    </button>
+                    <a href="{{ route('sesi-tes.excel', collect($parameter)->except(['page', 'per_page'])->filter(fn ($v) => $v !== null && $v !== '')->all()) }}" class="siswa-ikon-btn" title="Unduh Excel sesuai filter" aria-label="Unduh Excel sesuai filter">
+                        <i data-lucide="download"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 pb-4">
+                <div class="flex items-center gap-3 ml-auto">
                     <span id="jumlah-dipilih" class="siswa-sub" aria-live="polite">0 siswa dipilih</span>
                     <span id="status-salin" class="siswa-sub" aria-live="polite"></span>
                 </div>
             </div>
 
-            <p class="siswa-sub px-5 pb-4 m-0">
-                Centang siswa, lalu pakai <strong>Set Tanggal Tes</strong> atau <strong>Set Sesi</strong> untuk mengubah beberapa siswa sekaligus. Isi Tanggal Tes dan ruang tes per baris langsung tersimpan.
-            </p>
-
+            
             @if ($siswa->isEmpty())
                 <p class="siswa-kosong">{{ $filterAktif ? 'Tidak ada siswa yang cocok dengan filter atau pencarian.' : 'Belum ada data siswa.' }}</p>
             @else
@@ -189,7 +189,10 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="p-4">{{ $siswa->links() }}</div>
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <x-info-hasil :daftar="$siswa" />
+                    {{ $siswa->links() }}
+                </div>
             @endif
         </div>
 
@@ -271,7 +274,7 @@
             </form>
         </dialog>
 
-        {{-- Dialog daftar hadir: kop, tanggal, pukul, tempat (dari Ruang Tes), dan acara. --}}
+        {{-- Dialog daftar hadir: kop, tanggal, sesi, tempat (dari Ruang Tes), dan acara. --}}
         @if ($filterSekolah !== null)
             <dialog id="dialog-daftar-hadir" class="app-dialog siswa-dialog" data-area="DLG-DH" aria-labelledby="dialog-daftar-hadir-judul">
                 <form method="GET" action="{{ route('sesi-tes.daftar-hadir') }}" target="_blank" class="space-y-4">
@@ -294,26 +297,29 @@ Laman: www.um.ac.id</textarea>
                     </div>
 
                     <div class="grid gap-4 md:grid-cols-2">
+                        {{-- Tanggal, sesi, dan tempat terisi otomatis dari pengaturan di daftar siswa (SES-2) dan tidak bisa diubah di sini. --}}
+                        @php($dhTanggalTeks = $dhAwal['tanggal'] !== '' ? \Carbon\Carbon::parse($dhAwal['tanggal'])->locale('id')->translatedFormat('l, j F Y') : '-')
                         <div>
-                            <label for="dh_tanggal" class="siswa-label">Tanggal</label>
-                            <input id="dh_tanggal" name="tanggal" type="date" class="siswa-input">
+                            <span class="siswa-label">Tanggal</span>
+                            <div class="siswa-input siswa-teks-tetap" aria-readonly="true">{{ $dhTanggalTeks }}</div>
+                            <input type="hidden" name="tanggal" value="{{ $dhAwal['tanggal'] }}">
                         </div>
                         <div>
-                            <label for="dh_pukul" class="siswa-label">Pukul</label>
-                            <input id="dh_pukul" name="pukul" type="text" class="siswa-input" placeholder="mis. 08:00 s.d. 16:00">
+                            <span class="siswa-label">Sesi</span>
+                            <div class="siswa-input siswa-teks-tetap" aria-readonly="true">{{ $dhAwal['sesi'] !== '' ? 'Sesi '.$dhAwal['sesi'] : '-' }}</div>
+                            <input type="hidden" name="sesi" value="{{ $dhAwal['sesi'] }}">
                         </div>
                         <div>
-                            <label for="dh_tempat" class="siswa-label">Tempat</label>
-                            <select id="dh_tempat" name="tempat" class="siswa-input">
-                                <option value="">Pilih ruang tes</option>
-                                @foreach ($ruangTes as $ruang)
-                                    <option value="{{ $ruang->nama }}">{{ $ruang->nama }}</option>
-                                @endforeach
-                            </select>
+                            <span class="siswa-label">Tempat</span>
+                            <div class="siswa-input siswa-teks-tetap" aria-readonly="true">{{ $dhAwal['tempat'] !== '' ? $dhAwal['tempat'] : '-' }}</div>
+                            <input type="hidden" name="tempat" value="{{ $dhAwal['tempat'] }}">
                         </div>
-                        <div>
+                        @if ($dhAwal['tanggal'] === '' || $dhAwal['sesi'] === '' || $dhAwal['tempat'] === '')
+                            <p class="app-muted md:col-span-2 m-0 text-xs">Tanggal atau tempat bertanda "-" karena siswa pada institusi/kelas ini belum seragam; atur lewat Set Tanggal Tes atau Set Ruang Tes. Sesi mengikuti filter Sesi di atas tabel.</p>
+                        @endif
+                        <div class="md:col-span-2">
                             <label for="dh_acara" class="siswa-label">Acara</label>
-                            <input id="dh_acara" name="acara" type="text" class="siswa-input" placeholder="mis. Pengisian SKP Tahun 2026">
+                            <textarea id="dh_acara" name="acara" rows="2" maxlength="150" class="siswa-input" placeholder="mis. Psikotes di SMA 1" required></textarea>
                         </div>
                         <div class="md:col-span-2">
                             <label for="dh_jabatan" class="siswa-label">Jabatan penandatangan</label>
@@ -323,7 +329,7 @@ Laman: www.um.ac.id</textarea>
 
                     <div class="flex justify-end gap-2">
                         <button type="button" class="siswa-btn siswa-btn-kedua" data-tutup-dialog>Batal</button>
-                        <button type="submit" class="siswa-btn">Buka daftar hadir</button>
+                        <button type="submit" class="siswa-btn siswa-btn-info">Buka daftar hadir</button>
                     </div>
                 </form>
             </dialog>

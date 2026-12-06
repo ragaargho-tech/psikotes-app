@@ -5,6 +5,7 @@
     @php($pesan = [
         'diserahkan' => 'Peserta diserahkan ke asesor untuk ditelaah.',
         'peserta-dilepas' => 'Peserta berhasil dilepas dari sesi tes.',
+        'epps-lengkap' => 'Jawaban EPPS lengkap dan tersimpan.',
     ])
 
     <div class="siswa-page">
@@ -15,7 +16,8 @@
 
         {{-- Filter: jenis institusi, nama institusi, dan kelas. Mengganti filter yang lebih tinggi mengosongkan yang di bawahnya. --}}
         <form method="GET" action="{{ route('skoring.index') }}" class="siswa-kartu mb-6" data-area="HDR-F" id="filter-skor">
-            <div class="siswa-kartu-isi grid items-end gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div class="siswa-kartu-isi flex flex-wrap items-end gap-4">
+                <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-3">
                 <div>
                     <label for="filter_jenis" class="siswa-label">Institusi (jenis)</label>
                     <select id="filter_jenis" name="jenis" class="siswa-input">
@@ -45,18 +47,25 @@
                         @endforeach
                     </select>
                 </div>
-            </div>
-            @if ($jenis !== null || $sekolah !== null || $kelas !== null)
-                <div class="px-5 pb-4">
-                    <a href="{{ route('skoring.index') }}" class="text-sm font-semibold" style="color: var(--primary);">Reset filter</a>
                 </div>
-            @endif
+                <div class="flex items-center gap-3 pb-1">
+                    @if ($jenis !== null || $sekolah !== null || $kelas !== null)
+                        <a href="{{ route('skoring.index') }}" class="text-sm font-semibold" style="color: var(--primary);">Reset filter</a>
+                    @endif
+                    <button type="submit" class="siswa-btn">Filter</button>
+                </div>
+            </div>
         </form>
 
         <div class="siswa-kartu" data-area="SKL-1">
             <div class="siswa-toolbar">
                 <h2 class="m-0 text-base font-semibold" style="color: var(--heading);">Daftar peserta</h2>
                 <p class="siswa-sub m-0">Peserta yang hasilnya belum final. Hanya peserta draf yang bisa diisi atau dilepas.</p>
+                <button type="button" class="siswa-ikon-btn" data-buka-impor="cfit" style="color: var(--success);" title="Impor Excel" aria-label="Impor Excel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="12" y1="11" x2="12" y2="19"/>
+                    </svg>
+                </button>
             </div>
 
             @if ($peserta === null)
@@ -72,8 +81,32 @@
                                 <th>NISN</th>
                                 <th>Institusi</th>
                                 <th>Kelas</th>
-                                <th>JK</th>
                                 <th>Status</th>
+                                <th>
+                                    <span class="inline-flex items-center gap-1">
+                                        CFIT
+                                        <button type="button" class="app-aksi-btn" title="Unggah hasil scan CFIT" aria-label="Unggah hasil scan CFIT">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="app-aksi-btn" data-buka-impor="cfit" title="Impor hasil XLS CFIT" aria-label="Impor hasil XLS CFIT">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="12" y1="11" x2="12" y2="19"/>
+                                            </svg>
+                                        </button>
+                                    </span>
+                                </th>
+                                <th>
+                                    <span class="inline-flex items-center gap-1">
+                                        EPPS
+                                        <button type="button" class="app-aksi-btn" data-buka-impor="epps" title="Impor hasil XLS EPPS" aria-label="Impor hasil XLS EPPS">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="12" y1="11" x2="12" y2="19"/>
+                                            </svg>
+                                        </button>
+                                    </span>
+                                </th>
                                 <th class="text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -95,8 +128,38 @@
                                     <td>{{ $item->student?->nisn ?: '-' }}</td>
                                     <td>{{ $item->student?->school?->nama }}</td>
                                     <td>{{ $item->student?->classRoom?->nama ?? '-' }}</td>
-                                    <td><span class="siswa-pill @if ($item->student?->jenis_kelamin === 'P') is-p @endif">{{ $item->student?->jenis_kelamin }}</span></td>
                                     <td><span class="status-badge status-{{ $item->status }}">{{ $item->labelStatus() }}</span></td>
+                                    <td>
+                                        <span class="app-aksi">
+                                            @if ($bisaIsi)
+                                                <a href="{{ route('skoring.cfit', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn" title="Ubah CFIT" aria-label="Ubah CFIT {{ $item->student?->nama }}">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+                                            @else
+                                                <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
+                                                    <i data-lucide="pencil"></i>
+                                                </span>
+                                            @endif
+                                            <span class="siswa-badge-warning">Belum diisi</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @php($eppsLengkap = $item->eppsResult !== null || ($item->eppsJawaban && ! str_contains($item->eppsJawaban->jawaban, '.')))
+                                        <span class="app-aksi">
+                                            @if ($bisaIsi)
+                                                <a href="{{ route('skoring.epps', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn" title="Ubah EPPS" aria-label="Ubah EPPS {{ $item->student?->nama }}">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+                                            @else
+                                                <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
+                                                    <i data-lucide="pencil"></i>
+                                                </span>
+                                            @endif
+                                            @unless ($eppsLengkap)
+                                                <span class="siswa-badge-warning" data-badge="epps">Belum diisi</span>
+                                            @endunless
+                                        </span>
+                                    </td>
                                     <td class="text-right">
                                         <span class="app-aksi">
                                             <a href="{{ route('skoring.lihat', $item) }}" class="app-aksi-btn" title="Lihat" aria-label="Lihat {{ $item->student?->nama }}">
@@ -129,7 +192,10 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="p-4">{{ $peserta->links() }}</div>
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <x-info-hasil :daftar="$peserta" />
+                    {{ $peserta->links() }}
+                </div>
             @endif
         </div>
     </div>
@@ -138,23 +204,100 @@
 
     <script>
         (function () {
+            // Filter hanya dijalankan lewat tombol Filter. Di sini hanya menjaga pilihan yang saling bergantung.
             const jenis = document.getElementById('filter_jenis');
             const sekolah = document.getElementById('filter_sekolah');
             const kelas = document.getElementById('filter_kelas');
-            const kirim = () => document.getElementById('filter-skor').submit();
+
+            const segarkanKelas = () => {
+                kelas.value = '';
+                kelas.disabled = sekolah.value === '';
+                kelas.querySelectorAll('option[data-sekolah]').forEach((opsi) => {
+                    opsi.disabled = opsi.dataset.sekolah !== sekolah.value;
+                });
+            };
 
             jenis.addEventListener('change', () => {
                 sekolah.value = '';
-                kelas.value = '';
-                kirim();
+                segarkanKelas();
             });
 
-            sekolah.addEventListener('change', () => {
-                kelas.value = '';
-                kirim();
+            sekolah.addEventListener('change', segarkanKelas);
+        })();
+    </script>
+
+    {{-- Pop-up impor hasil: pilih jenis alat tes, lalu impor berkas template. --}}
+    <dialog id="dialog-impor-alat" class="app-dialog siswa-dialog" aria-labelledby="dialog-impor-alat-judul">
+        <form method="POST" action="{{ route('skoring.impor') }}" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            @foreach (['jenis', 'sekolah', 'kelas'] as $nama)
+                @if (request($nama))
+                    <input type="hidden" name="{{ $nama }}" value="{{ request($nama) }}">
+                @endif
+            @endforeach
+
+            <div class="flex items-start justify-between gap-3">
+                <h2 id="dialog-impor-alat-judul" class="m-0 text-base font-semibold">Impor hasil</h2>
+                <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+            </div>
+
+            @if ($errors->any())
+                <p class="siswa-galat">{{ $errors->first() }}</p>
+            @endif
+
+            <div>
+                <label for="impor_alat" class="siswa-label">Jenis alat tes</label>
+                <div class="relative">
+                    <select id="impor_alat" name="alat" class="siswa-input appearance-none pr-9">
+                        <option value="cfit">CFIT</option>
+                        <option value="epps">EPPS</option>
+                    </select>
+                    <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <label for="impor_berkas" class="siswa-label">Berkas template (.xlsx)</label>
+                <input id="impor_berkas" name="berkas" type="file" accept=".xlsx,.xls" class="siswa-input siswa-input-file" required>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <a href="{{ route('skoring.impor.template') }}" class="siswa-btn siswa-btn-kedua">Unduh template CFIT</a>
+                <div class="flex gap-2">
+                    <button type="button" class="siswa-btn siswa-btn-kedua" data-tutup-dialog>Batal</button>
+                    <button type="submit" class="siswa-btn">Impor template</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        (function () {
+            const dialogImpor = document.getElementById('dialog-impor-alat');
+            const pilihAlat = document.getElementById('impor_alat');
+
+            // Tombol impor (ikon di bilah atau di header CFIT/EPPS) membuka pop-up dengan jenis alat yang sesuai.
+            document.querySelectorAll('[data-buka-impor]').forEach((tombol) => {
+                tombol.addEventListener('click', () => {
+                    pilihAlat.value = tombol.dataset.bukaImpor;
+                    dialogImpor.showModal();
+                });
+            });
+            dialogImpor.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', () => dialogImpor.close());
+            });
+            dialogImpor.addEventListener('click', (event) => {
+                if (event.target === dialogImpor) {
+                    dialogImpor.close();
+                }
             });
 
-            kelas.addEventListener('change', kirim);
+            // Galat impor dibuka lagi di pop-up supaya pesannya terlihat.
+            @if ($errors->any())
+                dialogImpor.showModal();
+            @endif
         })();
     </script>
 </x-layouts.app>

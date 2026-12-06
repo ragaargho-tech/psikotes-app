@@ -39,11 +39,11 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">
+                    <button type="submit" class="siswa-btn">
                         {{ $ubah ? 'Simpan perubahan' : 'Simpan ruang' }}
                     </button>
                     @if ($ubah)
-                        <a href="{{ route('ruang-tes.index') }}" class="rounded border px-4 py-2 font-semibold">Batal</a>
+                        <a href="{{ route('ruang-tes.index') }}" class="siswa-btn siswa-btn-kedua">Batal</a>
                     @endif
                 </div>
             </form>
@@ -56,7 +56,7 @@
                 <form method="GET" action="{{ route('ruang-tes.index') }}" class="flex gap-2">
                     <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama ruang" aria-label="Cari ruang tes"
                            class="w-56 rounded border px-3 py-2 text-sm">
-                    <button type="submit" class="rounded border px-3 py-2 text-sm font-semibold">Cari</button>
+                    <button type="submit" class="siswa-btn">Cari</button>
                 </form>
             </div>
 
@@ -98,7 +98,10 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-4">{{ $ruang->links() }}</div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <x-info-hasil :daftar="$ruang" />
+                    {{ $ruang->links() }}
+                </div>
             @endif
         </div>
     </div>

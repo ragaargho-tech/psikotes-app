@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SimpanImporInstitusiRequest;
 use App\Http\Requests\SimpanInstitusiRequest;
 use App\Http\Requests\SimpanKelasRequest;
 use App\Models\AuditLog;
 use App\Models\School;
+use App\Services\Data\ImporInstitusiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Data institusi (tabel schools): sekolah atau lembaga asal siswa. */
 class InstitusiController extends Controller
@@ -45,6 +50,45 @@ class InstitusiController extends Controller
         $this->catat($request, 'tambah_institusi', $institusi, null, $institusi->only(['nama', 'alamat', 'jenis']));
 
         return redirect()->route('institusi.index')->with('status', 'institusi-tersimpan');
+    }
+
+    /** Template berkas impor: judul kolom sesuai yang dibaca ImporInstitusiService, plus satu baris contoh. */
+    public function templateImpor(): StreamedResponse
+    {
+        $buku = new Spreadsheet();
+        $lembar = $buku->getActiveSheet();
+        $lembar->setTitle('Institusi');
+        $lembar->fromArray([
+            ['Nama Institusi', 'Jenis', 'Alamat'],
+            ['Contoh Institusi', 'Sekolah', 'Jl. Contoh No. 1'],
+        ]);
+        foreach (range('A', 'C') as $kolom) {
+            $lembar->getColumnDimension($kolom)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(function () use ($buku) {
+            (new Xlsx($buku))->save('php://output');
+        }, 'template-impor-institusi.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /** Impor institusi dari Excel. Hasilnya (jumlah dan galat per baris) dikirim lewat sesi ke halaman ini. */
+    public function impor(SimpanImporInstitusiRequest $request, ImporInstitusiService $impor): RedirectResponse
+    {
+        $hasil = $impor->impor($request->file('berkas'));
+
+        // Log hanya berisi jumlah, bukan nama institusi.
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'aksi' => 'impor_institusi',
+            'tabel' => 'schools',
+            'record_id' => null,
+            'data_lama' => null,
+            'data_baru' => array_intersect_key($hasil, array_flip(['dibaca', 'ditambah', 'dilewati'])),
+        ]);
+
+        return redirect()->route('institusi.index')->with('impor', $hasil);
     }
 
     public function update(SimpanInstitusiRequest $request, School $school): RedirectResponse

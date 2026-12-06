@@ -363,6 +363,13 @@ class SesiTesRuangTesImporTest extends TestCase
             ->assertDontSee('data-area="PSR-1"', false);
     }
 
+    public function test_sesi_tes_menampilkan_jumlah_data_sebelum_kolom_cari(): void
+    {
+        $this->actingAs($this->pengguna())->get(route('sesi-tes.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['id="per_page"', 'placeholder="Cari nama atau NISN"'], false);
+    }
+
     // ---------------------------------------------------------------- impor Excel
 
     public function test_impor_menambah_siswa_dan_membuat_kelas_baru(): void
@@ -388,7 +395,7 @@ class SesiTesRuangTesImporTest extends TestCase
         $this->assertDatabaseHas('students', ['nama' => 'Siswa Tiga', 'nisn' => null, 'class_id' => null]);
     }
 
-    public function test_impor_melewati_nisn_ganda_dan_institusi_yang_tidak_ada(): void
+    public function test_impor_melewati_nisn_ganda_dan_membuat_institusi_yang_belum_ada(): void
     {
         $sekolah = $this->sekolah('SMA Ada');
         $this->siswa($sekolah, 'Siswa Lama', '3333');
@@ -403,15 +410,31 @@ class SesiTesRuangTesImporTest extends TestCase
         $this->actingAs($this->pengguna())
             ->post(route('peserta.impor'), ['berkas' => $berkas])
             ->assertSessionHas('impor', function ($h) {
-                return $h['ditambah'] === 1
-                    && $h['dilewati'] === 2
-                    && str_contains($h['galat'][0], 'Baris 2')
-                    && str_contains($h['galat'][1], 'Baris 3');
+                return $h['ditambah'] === 2
+                    && $h['dilewati'] === 1
+                    && $h['institusi_baru'] === 1
+                    && str_contains($h['galat'][0], 'Baris 2');
             });
 
-        $this->assertDatabaseMissing('students', ['nama' => 'Siswa Asing']);
+        $this->assertDatabaseHas('students', ['nama' => 'Siswa Asing']);
+        $this->assertDatabaseHas('schools', ['nama' => 'SMA Tidak Ada', 'jenis' => School::JENIS_SEKOLAH]);
         $this->assertDatabaseMissing('students', ['nama' => 'Siswa Duplikat']);
         $this->assertDatabaseHas('students', ['nama' => 'Siswa Baru']);
+    }
+
+    public function test_impor_tidak_membuat_institusi_bila_baris_gagal(): void
+    {
+        $berkas = $this->berkasExcel([
+            ['Nama', 'Institusi', 'Kelas', 'JK'],
+            ['Siswa Gagal', 'SMA Tidak Jadi', str_repeat('K', 51), 'L'],
+        ]);
+
+        $this->actingAs($this->pengguna())
+            ->post(route('peserta.impor'), ['berkas' => $berkas])
+            ->assertSessionHas('impor', fn ($h) => $h['ditambah'] === 0 && $h['institusi_baru'] === 0 && str_contains($h['galat'][0], 'kelas'));
+
+        $this->assertDatabaseMissing('schools', ['nama' => 'SMA Tidak Jadi']);
+        $this->assertDatabaseMissing('students', ['nama' => 'Siswa Gagal']);
     }
 
     public function test_impor_menolak_berkas_tanpa_kolom_wajib(): void
@@ -480,7 +503,8 @@ class SesiTesRuangTesImporTest extends TestCase
         $this->siswa($this->sekolah());
 
         $html = $this->actingAs($this->pengguna())->get(route('peserta.index'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/id="form-siswa"\s+hidden/', $html);
+        // PSR-1 adalah dialog modal: tertutup dan tidak punya penanda buka-awal.
+        $this->assertMatchesRegularExpression('/<dialog id="form-siswa"(?![^>]*data-buka-awal)[^>]*>/', $html);
 
         $this->actingAs($this->pengguna())->get(route('peserta.index'))
             ->assertOk()
@@ -496,7 +520,7 @@ class SesiTesRuangTesImporTest extends TestCase
         $this->actingAs($this->pengguna())->get(route('peserta.edit', $siswa))
             ->assertOk()
             ->assertSee('Ubah siswa');
-        $this->assertDoesNotMatchRegularExpression('/id="form-siswa"\s+hidden/', $this->actingAs($this->pengguna())->get(route('peserta.edit', $siswa))->getContent());
+        $this->assertMatchesRegularExpression('/<dialog id="form-siswa"[^>]*data-buka-awal[^>]*>/', $this->actingAs($this->pengguna())->get(route('peserta.edit', $siswa))->getContent());
     }
 
     public function test_filter_sesi_1_dicentang_dan_belum_ada_sesi(): void

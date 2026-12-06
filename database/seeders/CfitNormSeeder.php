@@ -97,6 +97,25 @@ class CfitNormSeeder extends Seeder
                     ],
                 );
             }
+
+            // Nilai dari tabel manual resmi menggantikan placeholder untuk skor total yang ada di sini.
+            foreach ($kelompok['iq_resmi_per_total_rs'] ?? [] as $totalRs => $iq) {
+                NormCfit::updateOrCreate(
+                    [
+                        'skala' => $kodeSkala,
+                        'usia_bulan_min' => $bulanMin,
+                        'usia_bulan_max' => $bulanMax,
+                        'total_rs' => (int) $totalRs,
+                    ],
+                    [
+                        'usia_min' => intdiv($bulanMin, 12),
+                        'usia_max' => $bulanMax >= self::BULAN_TANPA_BATAS ? 99 : intdiv($bulanMax, 12),
+                        'kelompok' => (string) $kodeKelompok,
+                        'iq' => $iq,
+                        'sumber' => NormCfit::SUMBER_RESMI,
+                    ],
+                );
+            }
         }
 
         // Kelompok yang tidak ada lagi di berkas (mis. pembagian usia diganti) dibuang agar tidak ikut dicocokkan.

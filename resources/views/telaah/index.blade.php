@@ -38,7 +38,7 @@
                     Hanya yang berpenanda
                 </label>
                 <div class="flex items-center gap-3">
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Terapkan</button>
+                    <button type="submit" class="siswa-btn">Terapkan</button>
                     <a href="{{ route('telaah.index') }}" class="app-muted text-sm">Atur ulang</a>
                 </div>
             </form>
@@ -162,7 +162,10 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-4">{{ $peserta->links() }}</div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <x-info-hasil :daftar="$peserta" />
+                    {{ $peserta->links() }}
+                </div>
             @endif
         </section>
     </div>

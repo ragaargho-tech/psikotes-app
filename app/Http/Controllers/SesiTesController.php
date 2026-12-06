@@ -75,7 +75,40 @@ class SesiTesController extends Controller
             'arah' => $filter['dir'],
             'perHalaman' => $filter['per_page'],
             'pilihan' => self::PER_HALAMAN,
+            'dhAwal' => $this->nilaiAwalDaftarHadir($filter),
         ]);
+    }
+
+    /**
+     * Nilai awal dialog Daftar hadir, diambil dari siswa pada institusi (dan kelas) yang difilter.
+     * Tanggal, sesi, dan tempat (ruang tes) hanya terisi bila seluruh siswa tersebut memiliki nilai yang sama.
+     *
+     * @return array{tanggal: string, sesi: string, tempat: string}
+     */
+    private function nilaiAwalDaftarHadir(array $filter): array
+    {
+        $kosong = ['tanggal' => '', 'sesi' => '', 'tempat' => ''];
+        if ($filter['sekolah'] === null) {
+            return $kosong;
+        }
+
+        $siswa = Student::query()
+            ->where('school_id', $filter['sekolah'])
+            ->when($filter['kelas'], fn ($q, $v) => $q->where('class_id', $v));
+
+        $tanggal = (clone $siswa)->distinct()->pluck('tanggal_tes');
+        $ruang = (clone $siswa)->distinct()->pluck('ruang_tes_id');
+
+        return [
+            'tanggal' => $tanggal->count() === 1 && $tanggal->first() !== null
+                ? \Carbon\Carbon::parse($tanggal->first())->format('Y-m-d')
+                : '',
+            // Sesi mengikuti filter Sesi di halaman; "belum diisi" atau tanpa pilihan berarti kosong.
+            'sesi' => in_array($filter['sesi'], ['1', '2'], true) ? $filter['sesi'] : '',
+            'tempat' => $ruang->count() === 1 && $ruang->first() !== null
+                ? (string) (TestRoom::find($ruang->first())?->nama ?? '')
+                : '',
+        ];
     }
 
     /** Ekspor Excel dari daftar yang sedang difilter dan diurutkan (semua halaman, bukan hanya halaman ini). */
@@ -314,7 +347,7 @@ class SesiTesController extends Controller
             'kelas' => ['nullable', 'integer', 'exists:classes,id'],
             'kop' => ['nullable', 'string', 'max:1000'],
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
-            'pukul' => ['nullable', 'string', 'max:40'],
+            'sesi' => ['nullable', Rule::in(['1', '2'])],
             'tempat' => ['nullable', 'string', Rule::exists('test_rooms', 'nama')],
             'acara' => ['nullable', 'string', 'max:150'],
             'jabatan' => ['nullable', 'string', 'max:100'],

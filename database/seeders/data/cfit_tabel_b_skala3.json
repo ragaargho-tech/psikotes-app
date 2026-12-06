@@ -1,0 +1,40 @@
+{
+  "_petunjuk": [
+    "Tabel B: norma IQ CFIT Skala 3 (Bentuk A dan B) untuk peserta tes usia 13,0 tahun ke atas (dewasa).",
+    "Ditampilkan di Pengaturan Norma > CFIT > tab Skala 3. Berkas ini hanya untuk tampilan (referensi manual);",
+    "perhitungan hasil tetap memakai norms_cfit dari cfit_norma.json sampai tabel ini dimuat ke sana.",
+    "Nilai '-' berarti tidak ada IQ untuk skor total dan kelompok usia itu.",
+    "Kelompok '16,0 – 6,11*' ditulis demikian pada tabel sumber (tanda * ada di sumber); perlu dicek apakah maksudnya 16,0 – 16,11."
+  ],
+  "judul": "Norma IQ CFIT Skala 3 (Bentuk A & B) untuk peserta tes usia 13,0 tahun – dewasa",
+  "catatan": "Standard Score dengan Mean=100 dan SD=15. Penelitian Cattell & Cattell tahun 1965 di Amerika Serikat.",
+  "kelompok_usia": [
+    "13,0 – 13,4",
+    "13,5 – 13,11",
+    "14,0 – 14,11",
+    "15,0 – 15,11",
+    "16,0 – 6,11*",
+    "≥ 17,0"
+  ],
+  "baris": [
+    { "skor_total": 49, "iq": ["-", "-", "-", "-", "183", "183"] },
+    { "skor_total": 48, "iq": ["-", "-", "183", "181", "179", "179"] },
+    { "skor_total": 47, "iq": ["-", "183", "179", "178", "176", "176"] },
+    { "skor_total": 46, "iq": ["183", "179", "176", "175", "173", "173"] },
+    { "skor_total": 45, "iq": ["179", "176", "173", "171", "169", "169"] },
+    { "skor_total": 44, "iq": ["176", "173", "169", "168", "167", "167"] },
+    { "skor_total": 43, "iq": ["175", "171", "168", "167", "165", "165"] },
+    { "skor_total": 42, "iq": ["171", "168", "165", "163", "161", "161"] },
+    { "skor_total": 41, "iq": ["167", "163", "160", "159", "157", "157"] },
+    { "skor_total": 40, "iq": ["165", "161", "159", "157", "155", "155"] },
+    { "skor_total": 39, "iq": ["161", "159", "155", "154", "152", "152"] },
+    { "skor_total": 38, "iq": ["159", "155", "152", "150", "149", "149"] },
+    { "skor_total": 37, "iq": ["155", "152", "149", "147", "145", "145"] },
+    { "skor_total": 36, "iq": ["152", "149", "145", "144", "142", "142"] },
+    { "skor_total": 35, "iq": ["150", "147", "144", "142", "140", "140"] },
+    { "skor_total": 34, "iq": ["147", "144", "140", "139", "137", "137"] },
+    { "skor_total": 33, "iq": ["142", "139", "136", "134", "133", "133"] },
+    { "skor_total": 32, "iq": ["140", "137", "134", "133", "131", "131"] },
+    { "skor_total": 31, "iq": ["137", "134", "131", "129", "128", "128"] }
+  ]
+}

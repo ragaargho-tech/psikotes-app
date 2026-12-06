@@ -27,7 +27,7 @@
                     <label for="cari" class="mb-1 block text-sm font-semibold">Cari nama siswa</label>
                     <input id="cari" name="cari" type="search" value="{{ $cari }}" class="w-full rounded border px-3 py-2">
                 </div>
-                <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Cari</button>
+                <button type="submit" class="siswa-btn">Cari</button>
                 @if ($cari !== '')
                     <a href="{{ route('laporan.index') }}" class="app-muted text-sm">Hapus pencarian</a>
                 @endif
@@ -71,7 +71,7 @@
                                     </td>
                                     <td class="py-2 pr-3 whitespace-nowrap">
                                         @can('cetakLaporan', $item)
-                                            <a href="{{ route('laporan.cetak', $item) }}" class="rounded px-3 py-1 font-semibold text-white" style="background: var(--primary);">Cetak PDF</a>
+                                            <a href="{{ route('laporan.cetak', $item) }}" class="siswa-btn siswa-btn-info">Cetak PDF</a>
                                         @endcan
                                     </td>
                                 </tr>
@@ -79,6 +79,7 @@
                         </tbody>
                     </table>
                 </div>
+                <x-info-hasil :daftar="$peserta" />
                 {{ $peserta->links() }}
             @endif
         </section>

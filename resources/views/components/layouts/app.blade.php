@@ -40,7 +40,12 @@
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-2" data-area="HDR-1">
                         <h1 class="app-page-title m-0">{{ $header }}</h1>
                         @isset($breadcrumb)
-                            <nav class="app-muted text-sm">{{ $breadcrumb }}</nav>
+                            {{-- Klik navigasi = kembali ke laman sebelumnya (riwayat browser; bila tidak ada, ke tautan sebelumnya). --}}
+                            <nav class="app-muted text-sm">
+                                <a href="{{ url()->previous() }}" class="app-breadcrumb-kembali"
+                                   title="Kembali ke laman sebelumnya"
+                                   onclick="if (history.length > 1) { history.back(); return false; }">{{ $breadcrumb }}</a>
+                            </nav>
                         @endisset
                     </div>
                 @endisset

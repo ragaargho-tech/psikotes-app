@@ -13,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as TanggalExcel;
 
 /**
  * Impor data siswa dari berkas Excel/CSV. Kolom yang dibaca: Nama, NISN, Institusi, Kelas, JK, Tanggal Lahir.
- * Nama, Institusi, dan JK wajib. Institusi harus sudah ada; kelas yang belum ada dibuat di institusi itu.
+ * Nama, Institusi, dan JK wajib. Institusi yang belum ada dibuat otomatis (jenis Sekolah); kelas yang belum ada dibuat di institusi itu.
  * Baris yang tidak valid dilewati dan dilaporkan dengan nomor barisnya; baris lain tetap diimpor.
  */
 class ImporSiswaService
@@ -39,10 +39,10 @@ class ImporSiswaService
         'tanggal_lahir' => 'Tanggal Lahir',
     ];
 
-    /** @return array{dibaca: int, ditambah: int, dilewati: int, kelas_baru: int, galat: list<string>} */
+    /** @return array{dibaca: int, ditambah: int, dilewati: int, kelas_baru: int, institusi_baru: int, galat: list<string>} */
     public function impor(UploadedFile|string $berkas): array
     {
-        $hasil = ['dibaca' => 0, 'ditambah' => 0, 'dilewati' => 0, 'kelas_baru' => 0, 'galat' => []];
+        $hasil = ['dibaca' => 0, 'ditambah' => 0, 'dilewati' => 0, 'kelas_baru' => 0, 'institusi_baru' => 0, 'galat' => []];
 
         $lembar = Excel::toArray(new class implements ToArray {
             public function array(array $array): void {}
@@ -87,7 +87,7 @@ class ImporSiswaService
     /**
      * @param  array<int, mixed>  $isi
      * @param  array<string, int>  $peta
-     * @param  array{dibaca:int,ditambah:int,dilewati:int,kelas_baru:int,galat:list<string>}  $hasil
+     * @param  array{dibaca:int,ditambah:int,dilewati:int,kelas_baru:int,institusi_baru:int,galat:list<string>}  $hasil
      * @return string|null pesan galat; null bila berhasil ditambahkan
      */
     private function prosesBaris(array $isi, array $peta, int $nomor, array &$hasil): ?string
@@ -108,6 +108,15 @@ class ImporSiswaService
         if (mb_strlen($nisn) > 30) {
             return 'NISN terlalu panjang (maksimal 30 karakter).';
         }
+        if ($namaInstitusi === '') {
+            return 'institusi kosong.';
+        }
+        if (mb_strlen($namaInstitusi) > 150) {
+            return 'nama institusi terlalu panjang (maksimal 150 karakter).';
+        }
+        if (mb_strlen($namaKelas) > 50) {
+            return 'nama kelas terlalu panjang (maksimal 50 karakter).';
+        }
 
         $jk = $this->jenisKelamin($jkMentah);
         if ($jk === null) {
@@ -122,20 +131,20 @@ class ImporSiswaService
             return 'tanggal lahir harus sebelum hari ini.';
         }
 
+        // Semua pemeriksaan di atas selesai dulu, baru institusi dan kelas dibuat: baris yang gagal tidak meninggalkan data baru.
         $institusi = $this->cariInstitusi($namaInstitusi);
-        if ($institusi === null) {
-            return 'institusi belum terdaftar di menu Institusi.';
+        $institusiSudahAda = $institusi !== null;
+        if (! $institusiSudahAda) {
+            $institusi = School::create(['nama' => $namaInstitusi, 'jenis' => School::JENIS_SEKOLAH]);
+            $hasil['institusi_baru']++;
         }
 
-        if ($nisn !== '' && Student::where('school_id', $institusi->id)->where('nisn', $nisn)->exists()) {
+        if ($institusiSudahAda && $nisn !== '' && Student::where('school_id', $institusi->id)->where('nisn', $nisn)->exists()) {
             return 'NISN sudah ada di institusi ini (dilewati agar tidak ganda).';
         }
 
         $kelas = null;
         if ($namaKelas !== '') {
-            if (mb_strlen($namaKelas) > 50) {
-                return 'nama kelas terlalu panjang (maksimal 50 karakter).';
-            }
             $kelas = ClassRoom::where('school_id', $institusi->id)->whereRaw('LOWER(nama) = ?', [mb_strtolower($namaKelas)])->first();
             if ($kelas === null) {
                 $kelas = ClassRoom::create(['school_id' => $institusi->id, 'nama' => $namaKelas]);

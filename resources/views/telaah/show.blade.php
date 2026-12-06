@@ -42,7 +42,7 @@
                 <form method="POST" action="{{ route('telaah.ditelaah', $participant) }}">
                     @csrf
                     <input type="hidden" name="versi" value="{{ $versi }}">
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Tandai sudah ditelaah</button>
+                    <button type="submit" class="siswa-btn siswa-btn-hijau">Tandai sudah ditelaah</button>
                 </form>
             @endcan
         </section>
@@ -197,7 +197,7 @@
                         @error('alasan') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
                     </div>
                     <div class="md:col-span-4">
-                        <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Simpan revisi</button>
+                        <button type="submit" class="siswa-btn">Simpan revisi</button>
                     </div>
                 </form>
             </section>
@@ -249,7 +249,7 @@
                     <input type="hidden" name="versi" value="{{ $versi }}">
                     <textarea id="kesimpulan" name="kesimpulan" rows="7" maxlength="{{ $kesimpulanMaks }}" class="w-full rounded border px-3 py-2">{{ old('kesimpulan', $participant->report?->kesimpulan ?: $kesimpulanDraf) }}</textarea>
                     @error('kesimpulan') <p class="app-danger text-sm">{{ $message }}</p> @enderror
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Simpan kesimpulan</button>
+                    <button type="submit" class="siswa-btn">Simpan kesimpulan</button>
                 </form>
             @elseif (filled($participant->report?->kesimpulan))
                 <p class="whitespace-pre-line text-sm">{{ $participant->report->kesimpulan }}</p>
@@ -268,7 +268,7 @@
                     pada {{ $participant->report->approved_at->format('d-m-Y H:i') }}. Data terkunci.
                 </p>
                 @can('cetakLaporan', $participant)
-                    <a href="{{ route('laporan.cetak', $participant) }}" class="inline-block rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Cetak laporan PDF</a>
+                    <a href="{{ route('laporan.cetak', $participant) }}" class="siswa-btn siswa-btn-info">Cetak laporan PDF</a>
                 @endcan
             @endif
 
@@ -276,7 +276,7 @@
                 <form method="POST" action="{{ route('telaah.setujui', $participant) }}">
                     @csrf
                     <input type="hidden" name="versi" value="{{ $versi }}">
-                    <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Setujui dan kunci (final)</button>
+                    <button type="submit" class="siswa-btn siswa-btn-hijau">Setujui dan kunci (final)</button>
                 </form>
             @endcan
 
@@ -287,7 +287,7 @@
                     <label for="catatan" class="block text-sm font-semibold">Catatan membuka kembali (wajib)</label>
                     <textarea id="catatan" name="catatan" rows="2" class="w-full rounded border px-3 py-2 md:w-2/3">{{ old('catatan') }}</textarea>
                     @error('catatan') <p class="app-danger text-sm">{{ $message }}</p> @enderror
-                    <button type="submit" class="rounded border px-4 py-2 font-semibold">Buka kembali data final</button>
+                    <button type="submit" class="siswa-btn siswa-btn-warning">Buka kembali data final</button>
                 </form>
             @endcan
         </section>

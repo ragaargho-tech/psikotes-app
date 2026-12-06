@@ -10,7 +10,10 @@
         <input type="search" placeholder="Cari…" aria-label="Cari">
     </label>
 
-    <div class="flex-1"></div>
+    @php($namaRoute = request()->route()?->getName() ?? '')
+    <div class="flex flex-1 justify-center">
+        <div class="app-kode-laman" data-area="KODE-LAMAN" title="Kode laman">{{ config('kode_laman')[$namaRoute] ?? ($namaRoute ?: '-') }}</div>
+    </div>
 
     <button type="button" class="app-icon-btn" id="fullscreen-toggle" aria-label="Layar penuh" data-area="TOP-4">
         <i data-lucide="maximize"></i>

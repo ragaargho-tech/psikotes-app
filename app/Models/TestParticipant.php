@@ -39,6 +39,8 @@ class TestParticipant extends Model
     {
         return $this->cfitResult()->exists()
             || $this->eppsResult()->exists()
+            || $this->eppsJawaban()->exists()
+            || $this->cfitJawaban()->exists()
             || $this->learningStyleResult()->exists()
             || $this->interestResult()->exists()
             || $this->aspectScores()->exists()
@@ -63,6 +65,16 @@ class TestParticipant extends Model
     public function eppsResult(): HasOne
     {
         return $this->hasOne(EppsResult::class);
+    }
+
+    public function eppsJawaban(): HasOne
+    {
+        return $this->hasOne(EppsJawaban::class);
+    }
+
+    public function cfitJawaban(): HasOne
+    {
+        return $this->hasOne(CfitJawaban::class);
     }
 
     public function learningStyleResult(): HasOne

@@ -55,7 +55,7 @@ class SkoringController extends Controller
         $adaFilter = $jenis !== null || $sekolah !== null || $kelas !== null;
 
         $peserta = $adaFilter
-            ? TestParticipant::with(['student.school', 'student.classRoom', 'testSession'])
+            ? TestParticipant::with(['student.school', 'student.classRoom', 'testSession', 'eppsJawaban', 'eppsResult'])
                 // Peserta yang sudah final tidak lagi ditampilkan di daftar skor.
                 ->where('status', '!=', TestParticipant::STATUS_FINAL)
                 ->when($jenis, fn ($q) => $q->whereHas('student.school', fn ($s) => $s->where('jenis', $jenis)))

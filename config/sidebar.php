@@ -56,6 +56,7 @@ return [
                 ['label' => 'Pengaturan', 'icon' => 'settings', 'route' => 'pengaturan.warna', 'roles' => []],
                 ['label' => 'Pengaturan lab', 'icon' => 'building-2', 'route' => 'pengaturan.lab', 'roles' => ['admin', 'kepala_lab']],
                 ['label' => 'Ruang tes', 'icon' => 'door-open', 'route' => 'ruang-tes.index', 'aktif' => 'ruang-tes.*', 'roles' => ['operator', 'admin']],
+                ['label' => 'Pengaturan Norma', 'icon' => 'sigma', 'route' => 'pengaturan.norma.index', 'aktif' => 'pengaturan.norma.*', 'roles' => ['operator', 'admin']],
             ],
         ],
     ],

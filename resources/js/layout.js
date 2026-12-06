@@ -31,6 +31,7 @@ import {
     Trash2,
     TriangleAlert,
     Upload,
+    Sigma,
 } from 'lucide';
 
 const ikon = {
@@ -65,6 +66,7 @@ const ikon = {
         TriangleAlert,
         Upload,
         DoorOpen,
+        Sigma,
 };
 const segarkanIkon = () => createIcons({ icons: ikon });
 segarkanIkon();

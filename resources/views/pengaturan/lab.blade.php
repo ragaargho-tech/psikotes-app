@@ -30,7 +30,7 @@
                 </div>
             @endforeach
 
-            <button type="submit" class="rounded px-4 py-2 font-semibold text-white" style="background: var(--primary);">Simpan</button>
+            <button type="submit" class="siswa-btn">Simpan</button>
         </form>
     </div>
 </x-layouts.app>
