@@ -6,6 +6,7 @@ use App\Http\Requests\SimpanSesiTesRequest;
 use App\Models\AuditLog;
 use App\Models\ClassRoom;
 use App\Models\LabSetting;
+use App\Models\Project;
 use App\Models\School;
 use App\Models\Student;
 use App\Models\TestRoom;
@@ -69,6 +70,8 @@ class SesiTesController extends Controller
             'ruangTes' => TestRoom::orderBy('nama')->get(),
             'filterSekolah' => $filter['sekolah'],
             'filterKelas' => $filter['kelas'],
+            'daftarProjek' => $filter['sekolah'] !== null ? Project::where('school_id', $filter['sekolah'])->orderBy('nama')->get() : collect(),
+            'filterProjek' => $filter['projek'],
             'cari' => $filter['cari'],
             'filterSesi' => $filter['sesi'],
             'urut' => $filter['sort'],
@@ -375,6 +378,7 @@ class SesiTesController extends Controller
         $data = $request->validate([
             'sekolah' => ['nullable', 'integer', 'exists:schools,id'],
             'kelas' => ['nullable', 'integer', 'exists:classes,id'],
+            'projek' => ['nullable', 'integer', 'exists:projects,id'],
             'cari' => ['nullable', 'string', 'max:100'],
             'sesi' => ['nullable', Rule::in(self::FILTER_SESI)],
             'sort' => ['nullable', Rule::in(array_keys(self::URUTAN))],
@@ -390,9 +394,16 @@ class SesiTesController extends Controller
             $kelas = null;
         }
 
+        // Projek hanya boleh terpilih bersama institusinya.
+        $projek = isset($data['projek']) ? (int) $data['projek'] : null;
+        if ($projek !== null && ! Project::whereKey($projek)->where('school_id', $sekolah)->exists()) {
+            $projek = null;
+        }
+
         return [
             'sekolah' => $sekolah,
             'kelas' => $kelas,
+            'projek' => $projek,
             'cari' => trim((string) ($data['cari'] ?? '')),
             'sesi' => $data['sesi'] ?? null,
             'sort' => $data['sort'] ?? null,
@@ -407,6 +418,7 @@ class SesiTesController extends Controller
         $query = Student::with(['school', 'classRoom', 'ruangTes'])
             ->when($filter['sekolah'], fn ($q, $v) => $q->where('school_id', $v))
             ->when($filter['kelas'], fn ($q, $v) => $q->where('class_id', $v))
+            ->when($filter['projek'], fn ($q, $v) => $q->where('project_id', $v))
             ->when($filter['cari'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('nama', 'like', "%{$filter['cari']}%")->orWhere('nisn', 'like', "%{$filter['cari']}%")))
             ->when($filter['sesi'], fn ($q, $v) => $this->filterSesi($q, $v));
 
@@ -455,7 +467,7 @@ class SesiTesController extends Controller
     /** Kembali ke halaman dengan filter, urutan, jumlah per halaman, dan halaman yang sedang dipakai. */
     private function kembali(Request $request): RedirectResponse
     {
-        return redirect()->route('sesi-tes.index', $request->only(['sekolah', 'kelas', 'cari', 'sesi', 'sort', 'dir', 'per_page', 'page']));
+        return redirect()->route('sesi-tes.index', $request->only(['sekolah', 'kelas', 'projek', 'cari', 'sesi', 'sort', 'dir', 'per_page', 'page']));
     }
 
     private function catatSesi(Request $request, Student $student, string $aksi, array $baru): void

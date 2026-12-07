@@ -24,6 +24,11 @@ class School extends Model
         return $this->hasMany(ClassRoom::class, 'school_id');
     }
 
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public function students(): HasMany
     {
         return $this->hasMany(Student::class);

@@ -83,18 +83,23 @@ class NormaController extends Controller
         $batas = $this->cfit->batasSubtes($daftar[$jenis]['skala']);
         $simpan = (string) CfitKunci::where('jenis_tes', $jenis)->value('kunci');
 
+        // Tiap butir punya dua slot kunci (kunci pertama dan kedua) di dalam string: slot 2i dan 2i+1.
         $isian = [];
-        $posisi = 0;
+        $terisi = 0;
+        $butir = 0;
         foreach ($batas as $bagian => $jumlah) {
             for ($nomor = 1; $nomor <= $jumlah; $nomor++) {
-                $huruf = $simpan[$posisi] ?? '.';
-                $isian[$bagian][$nomor] = $huruf === '.' ? '' : $huruf;
-                $posisi++;
+                $pertama = $this->hurufKunci($simpan[$butir * 2] ?? null) ?? '';
+                $kedua = $this->hurufKunci($simpan[$butir * 2 + 1] ?? null) ?? '';
+                $isian[$bagian][$nomor] = [0 => $pertama, 1 => $kedua];
+                if ($pertama !== '' || $kedua !== '') {
+                    $terisi++;
+                }
+                $butir++;
             }
         }
 
         $pilihan = array_map(fn ($j) => $j['label'], $daftar);
-        $terisi = strlen($simpan) - substr_count($simpan, '.');
 
         return [
             'pilihan' => $pilihan,
@@ -116,15 +121,27 @@ class NormaController extends Controller
             'jenis' => ['required', 'string', 'in:'.implode(',', array_keys($daftar))],
             'kunci' => ['required', 'array'],
             'kunci.*' => ['array'],
-            'kunci.*.*' => ['nullable', 'string', 'max:1', 'in:A,B,C,D,E,a,b,c,d,e'],
+            'kunci.*.*' => ['array'],
+            'kunci.*.*.*' => ['nullable', 'string', 'max:1'],
         ]);
 
+        // Tiap butir: kunci pertama dan kedua. Kunci kedua dikosongkan bila sama dengan yang pertama,
+        // supaya satu jawaban tidak dihitung dua kali.
         $batas = $this->cfit->batasSubtes($daftar[$data['jenis']]['skala']);
         $kunci = '';
+        $belumDiisi = 0;
         foreach ($batas as $bagian => $jumlah) {
             for ($nomor = 1; $nomor <= $jumlah; $nomor++) {
-                $huruf = strtoupper((string) ($data['kunci'][$bagian][$nomor] ?? ''));
-                $kunci .= in_array($huruf, ['A', 'B', 'C', 'D', 'E'], true) ? $huruf : '.';
+                $pilihan = $data['kunci'][$bagian][$nomor] ?? [];
+                $pertama = $this->hurufKunci($pilihan[0] ?? null) ?? '.';
+                $kedua = $this->hurufKunci($pilihan[1] ?? null) ?? '.';
+                if ($kedua === $pertama) {
+                    $kedua = '.';
+                }
+                if ($pertama === '.' && $kedua === '.') {
+                    $belumDiisi++;
+                }
+                $kunci .= $pertama.$kedua;
             }
         }
 
@@ -141,7 +158,15 @@ class NormaController extends Controller
 
         return redirect()->route('pengaturan.norma.show', ['kode' => $kode, 'skala' => 'kunci', 'jenis' => $data['jenis']])
             ->with('status', 'kunci-tersimpan')
-            ->with('belum_diisi', substr_count($kunci, '.'));
+            ->with('belum_diisi', $belumDiisi);
+    }
+
+    /** Huruf kunci A–E (huruf besar), atau null bila kosong atau tidak valid. */
+    private function hurufKunci(?string $isi): ?string
+    {
+        $huruf = strtoupper((string) $isi);
+
+        return in_array($huruf, ['A', 'B', 'C', 'D', 'E'], true) ? $huruf : null;
     }
 
     /** Tabel kategori IQ CFIT (referensi tampilan) dari database/seeders/data. */

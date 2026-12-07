@@ -6,14 +6,15 @@
         'sesi-tersimpan' => 'Sesi tes berhasil diperbarui.',
         'ruang-siswa-tersimpan' => 'Ruang tes siswa berhasil diperbarui.',
     ])
-    @php($filterAktif = $filterSekolah !== null || $filterKelas !== null || $cari !== '' || $filterSesi)
+    @php($filterAktif = $filterSekolah !== null || $filterKelas !== null || $filterProjek !== null || $cari !== '' || $filterSesi)
     {{-- Parameter filter yang ikut dikirim di setiap formulir, supaya daftar kembali ke kondisi yang sama. --}}
-    @php($parameter = ['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'cari' => $cari !== '' ? $cari : null, 'sesi' => $filterSesi ?: null, 'sort' => $urut, 'dir' => $urut ? $arah : null, 'per_page' => $perHalaman, 'page' => request('page')])
+    @php($parameter = ['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'projek' => $filterProjek, 'cari' => $cari !== '' ? $cari : null, 'sesi' => $filterSesi ?: null, 'sort' => $urut, 'dir' => $urut ? $arah : null, 'per_page' => $perHalaman, 'page' => request('page')])
 
     @if (isset($pesanStatus[session('status')]))
         <div class="siswa-alert siswa-alert-sukses">{{ $pesanStatus[session('status')] }}</div>
     @endif
     @error('sesi') <div class="siswa-alert siswa-alert-galat">{{ $message }}</div> @enderror
+    @error('projek') <div class="siswa-alert siswa-alert-galat">{{ $message }}</div> @enderror
 
     <div class="siswa-page">
         {{-- SES-F: filter sekolah, kelas, dan Sesi (Sesi 1, Sesi 2, Belum diisi). Setiap pilihan langsung memuat ulang daftar. --}}
@@ -44,6 +45,15 @@
                     </select>
                 </div>
                 <div>
+                    <label for="filter_projek" class="siswa-label">Nama projek</label>
+                    <select id="filter_projek" name="projek" class="siswa-input" @disabled($filterSekolah === null)>
+                        <option value="">Semua projek</option>
+                        @foreach ($daftarProjek as $item)
+                            <option value="{{ $item->id }}" @selected($filterProjek === $item->id)>{{ $item->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="filter_sesi" class="siswa-label">Sesi</label>
                     <select id="filter_sesi" name="sesi" class="siswa-input">
                         <option value="">Semua</option>
@@ -61,7 +71,7 @@
 
                 <div class="flex flex-wrap items-center gap-3">
                 <form method="GET" action="{{ route('sesi-tes.index') }}" class="flex items-center gap-2" id="form-per-halaman">
-                    @foreach (['sekolah', 'kelas', 'cari', 'sesi', 'sort', 'dir'] as $nama)
+                    @foreach (['sekolah', 'kelas', 'projek', 'cari', 'sesi', 'sort', 'dir'] as $nama)
                         @if ($parameter[$nama] ?? null) <input type="hidden" name="{{ $nama }}" value="{{ $parameter[$nama] }}"> @endif
                     @endforeach
                     <label for="per_page" class="siswa-sub m-0">Show</label>
@@ -74,7 +84,7 @@
                 </form>
 
                 <form method="GET" action="{{ route('sesi-tes.index') }}" class="siswa-cari">
-                    @foreach (['sekolah', 'kelas', 'sesi', 'sort', 'dir', 'per_page'] as $nama)
+                    @foreach (['sekolah', 'kelas', 'projek', 'sesi', 'sort', 'dir', 'per_page'] as $nama)
                         @if ($parameter[$nama] ?? null) <input type="hidden" name="{{ $nama }}" value="{{ $parameter[$nama] }}"> @endif
                     @endforeach
                     <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NISN" aria-label="Cari siswa" class="siswa-input">
@@ -341,13 +351,16 @@ Laman: www.um.ac.id</textarea>
             // Filter sekolah mengosongkan kelas; setiap filter langsung memuat ulang daftar.
             const filterSekolah = document.getElementById('filter_sekolah');
             const filterKelas = document.getElementById('filter_kelas');
+            const filterProjek = document.getElementById('filter_projek');
             const formFilter = document.getElementById('filter-sesi');
 
             filterSekolah?.addEventListener('change', () => {
                 filterKelas.value = '';
+                filterProjek.value = '';
                 formFilter.submit();
             });
             filterKelas?.addEventListener('change', () => formFilter.submit());
+            filterProjek?.addEventListener('change', () => formFilter.submit());
             document.getElementById('filter_sesi')?.addEventListener('change', () => formFilter.submit());
             document.getElementById('per_page')?.addEventListener('change', () => document.getElementById('form-per-halaman').submit());
 

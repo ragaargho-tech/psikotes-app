@@ -3,6 +3,7 @@
 namespace App\Services\Data;
 
 use App\Models\ClassRoom;
+use App\Models\Project;
 use App\Models\School;
 use App\Models\Student;
 use Carbon\Carbon;
@@ -26,6 +27,7 @@ class ImporSiswaService
         'kelas' => ['kelas'],
         'jk' => ['jk', 'jenis kelamin', 'jenis_kelamin'],
         'tanggal_lahir' => ['tanggal lahir', 'tgl lahir', 'tanggal_lahir'],
+        'proyek' => ['proyek', 'projek', 'nama proyek', 'nama projek'],
     ];
 
     private const KOLOM_WAJIB = ['nama', 'institusi', 'jk'];
@@ -37,6 +39,7 @@ class ImporSiswaService
         'kelas' => 'Kelas',
         'jk' => 'JK',
         'tanggal_lahir' => 'Tanggal Lahir',
+        'proyek' => 'Proyek',
     ];
 
     /** @return array{dibaca: int, ditambah: int, dilewati: int, kelas_baru: int, institusi_baru: int, galat: list<string>} */
@@ -96,6 +99,7 @@ class ImporSiswaService
         $nisn = $this->teks($isi, $peta, 'nisn');
         $namaInstitusi = $this->teks($isi, $peta, 'institusi');
         $namaKelas = $this->teks($isi, $peta, 'kelas');
+        $namaProyek = $this->teks($isi, $peta, 'proyek');
         $jkMentah = $this->teks($isi, $peta, 'jk');
         $tanggalMentah = isset($peta['tanggal_lahir']) ? ($isi[$peta['tanggal_lahir']] ?? null) : null;
 
@@ -131,6 +135,18 @@ class ImporSiswaService
             return 'tanggal lahir harus sebelum hari ini.';
         }
 
+        // Proyek (opsional) harus sudah ada di institusi itu; proyek tidak dibuat otomatis karena wajib punya alat tes.
+        $projek = null;
+        if ($namaProyek !== '') {
+            $institusiAda = $this->cariInstitusi($namaInstitusi);
+            $projek = $institusiAda !== null
+                ? Project::where('school_id', $institusiAda->id)->whereRaw('LOWER(nama) = ?', [mb_strtolower($namaProyek)])->first()
+                : null;
+            if ($projek === null) {
+                return 'projek tidak ditemukan di institusi ini.';
+            }
+        }
+
         // Semua pemeriksaan di atas selesai dulu, baru institusi dan kelas dibuat: baris yang gagal tidak meninggalkan data baru.
         $institusi = $this->cariInstitusi($namaInstitusi);
         $institusiSudahAda = $institusi !== null;
@@ -155,6 +171,7 @@ class ImporSiswaService
         Student::create([
             'school_id' => $institusi->id,
             'class_id' => $kelas?->id,
+            'project_id' => $projek?->id,
             'nisn' => $nisn !== '' ? $nisn : null,
             'nama' => $nama,
             'jenis_kelamin' => $jk,

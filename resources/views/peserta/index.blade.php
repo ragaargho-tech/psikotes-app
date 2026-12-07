@@ -14,6 +14,10 @@
         @if (isset($pesanStatus[session('status')]))
             <div class="siswa-alert siswa-alert-sukses">{{ $pesanStatus[session('status')] }}</div>
         @endif
+        @if (session('status') && ! isset($pesanStatus[session('status')]))
+            <div class="siswa-alert siswa-alert-sukses">{{ session('status') }}</div>
+        @endif
+        @error('projek') <div class="siswa-alert siswa-alert-galat">{{ $message }}</div> @enderror
         @error('hapus') <div class="siswa-alert siswa-alert-galat">{{ $message }}</div> @enderror
         @if (session('impor'))
             @php($impor = session('impor'))
@@ -37,13 +41,22 @@
 
         {{-- PSR-F: filter sekolah dan kelas, lebar penuh. Memilih sekolah atau kelas langsung memuat ulang daftar. --}}
         <form method="GET" action="{{ route('peserta.index') }}" class="siswa-kartu mb-6" data-area="PSR-F" id="filter-siswa">
-            <div class="siswa-kartu-isi grid items-end gap-4 md:grid-cols-2">
+            <div class="siswa-kartu-isi grid items-end gap-4 md:grid-cols-3">
                 <div>
                     <label for="filter_sekolah" class="siswa-label">Pilih sekolah</label>
                     <select id="filter_sekolah" name="sekolah" class="siswa-input">
                         <option value="">Semua sekolah</option>
                         @foreach ($sekolah as $item)
                             <option value="{{ $item->id }}" @selected($filterSekolah === $item->id)>{{ $item->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="filter_projek" class="siswa-label">Nama projek</label>
+                    <select id="filter_projek" name="projek" class="siswa-input" @disabled($filterSekolah === null)>
+                        <option value="">Semua projek</option>
+                        @foreach ($projek as $item)
+                            <option value="{{ $item->id }}" data-sekolah="{{ $item->school_id }}" @selected($filterProjek === $item->id) @disabled($item->school_id !== $filterSekolah)>{{ $item->nama }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -61,11 +74,46 @@
             </div>
         </form>
 
+        {{-- Dialog Set Proyek (PSR-2): memasukkan siswa yang dicentang ke satu projek dari institusi yang difilter. --}}
+        <dialog id="dialog-set-proyek" class="app-dialog siswa-dialog" data-area="DLG-PRJ-S" aria-labelledby="dialog-set-proyek-judul">
+            <form method="POST" action="{{ route('peserta.massal.projek') }}" class="space-y-4" data-massal-siswa>
+                @csrf
+                @foreach (['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'projek' => $filterProjek, 'cari' => $cari !== '' ? $cari : null] as $nama => $nilai)
+                    @if ($nilai !== null) <input type="hidden" name="{{ $nama }}" value="{{ $nilai }}"> @endif
+                @endforeach
+                <div data-id-siswa></div>
+
+                <div class="flex items-start justify-between gap-3">
+                    <h2 id="dialog-set-proyek-judul" class="m-0 text-base font-semibold">Set Proyek</h2>
+                    <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+                </div>
+                <p class="siswa-sub m-0">Proyek diterapkan ke <strong data-jumlah-proyek>0</strong> siswa yang dicentang. Proyek sebelumnya diganti.</p>
+                <div>
+                    <label for="set_proyek_siswa" class="siswa-label">Nama proyek</label>
+                    <select id="set_proyek_siswa" name="project_id" class="siswa-input">
+                        <option value="">Kosongkan (tanpa proyek)</option>
+                        @foreach ($projek as $item)
+                            @if ($filterSekolah !== null && $item->school_id === $filterSekolah)
+                                <option value="{{ $item->id }}">{{ $item->nama }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                    @if ($filterSekolah === null)
+                        <p class="app-muted mt-1 text-xs">Pilih nama institusi di filter dulu untuk memilih proyek.</p>
+                    @endif
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="siswa-btn siswa-btn-kedua" data-tutup-dialog>Batal</button>
+                    <button type="submit" class="siswa-btn">Terapkan</button>
+                </div>
+            </form>
+        </dialog>
+
         {{-- Dialog impor: unduh template atau impor berkas. --}}
         <dialog id="dialog-impor" class="app-dialog siswa-dialog" data-area="DLG-IMP" aria-labelledby="dialog-impor-judul">
             <form method="POST" action="{{ route('peserta.impor') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
-                @foreach (['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'cari' => $cari !== '' ? $cari : null] as $nama => $nilai)
+                @foreach (['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'projek' => $filterProjek, 'cari' => $cari !== '' ? $cari : null] as $nama => $nilai)
                     @if ($nilai !== null)
                         <input type="hidden" name="{{ $nama }}" value="{{ $nilai }}">
                     @endif
@@ -77,8 +125,8 @@
                 </div>
 
                 <p class="siswa-sub m-0">
-                    Kolom di baris pertama: <strong>Nama</strong>, <strong>NISN</strong>, <strong>Institusi</strong>, <strong>Kelas</strong>, <strong>JK</strong> (L/P), <strong>Tanggal Lahir</strong>.
-                    Nama, Institusi, dan JK wajib. Institusi dan kelas yang belum ada akan dibuat otomatis.
+                    Kolom di baris pertama: <strong>Nama</strong>, <strong>NISN</strong>, <strong>Institusi</strong>, <strong>Kelas</strong>, <strong>JK</strong> (L/P), <strong>Tanggal Lahir</strong>, <strong>Proyek</strong>.
+                    Nama, Institusi, dan JK wajib. Institusi dan kelas yang belum ada akan dibuat otomatis. Proyek opsional, tetapi harus sudah ada di institusi tersebut (dibuat di menu Institusi).
                     Siswa dengan NISN yang sudah ada di institusi yang sama dilewati. Unduh template untuk format yang benar.
                 </p>
 
@@ -100,16 +148,19 @@
             <div class="siswa-kartu min-w-0 lg:col-span-12" data-area="PSR-2" id="daftar-siswa">
                 <div class="siswa-toolbar">
                     <h2 class="sr-only">Daftar siswa</h2>
+                    <p id="status-set-proyek" class="siswa-galat m-0" role="status"></p>
 
                     <form method="GET" action="{{ route('peserta.index') }}" class="siswa-cari">
                         @if ($filterSekolah !== null) <input type="hidden" name="sekolah" value="{{ $filterSekolah }}"> @endif
                         @if ($filterKelas !== null) <input type="hidden" name="kelas" value="{{ $filterKelas }}"> @endif
+                        @if ($filterProjek !== null) <input type="hidden" name="projek" value="{{ $filterProjek }}"> @endif
                         <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NISN" aria-label="Cari siswa" class="siswa-input">
                         <button type="submit" class="siswa-btn">Cari</button>
                     </form>
 
                     <div class="siswa-aksi-toolbar">
                         <button type="button" class="siswa-btn siswa-btn-info" data-buka-dialog="dialog-impor">Impor Excel</button>
+                        <button type="button" class="siswa-btn" data-aksi-set-proyek>Set Proyek</button>
                         <button type="button" class="siswa-btn siswa-btn-hijau" data-toggle-form aria-expanded="{{ $formTerbuka ? 'true' : 'false' }}" aria-controls="form-siswa">
                             <span data-label-toggle>{{ $formTerbuka ? 'Tutup form' : '+ Tambah siswa' }}</span>
                         </button>
@@ -127,6 +178,8 @@
                                     <th>NISN</th>
                                     <th>Institusi</th>
                                     <th>Kelas</th>
+                                    <th>Proyek</th>
+                                    <th>Alat tes</th>
                                     <th>JK</th>
                                     <th class="text-right">Aksi</th>
                                 </tr>
@@ -134,7 +187,7 @@
                             <tbody>
                                 @foreach ($siswa as $item)
                                     @php($inisial = collect(preg_split('/\s+/', trim($item->nama)))->filter()->take(2)->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode(''))
-                                    <tr @if ($ubah?->is($item)) class="is-aktif" @endif>
+                                    <tr data-id="{{ $item->id }}" @if ($ubah?->is($item)) class="is-aktif" @endif>
                                         <td>
                                             <div class="siswa-orang">
                                                 <span class="siswa-avatar" aria-hidden="true">{{ $inisial }}</span>
@@ -147,6 +200,18 @@
                                         <td>{{ $item->nisn ?: '-' }}</td>
                                         <td>{{ $item->school?->nama }}</td>
                                         <td>{{ $item->classRoom?->nama ?? '-' }}</td>
+                                        <td>{{ $item->projek?->nama ?? '-' }}</td>
+                                        <td>
+                                            @if ($item->projek && $item->projek->alat_tes)
+                                                <div class="flex flex-wrap gap-1">
+                                                    @foreach ($item->projek->alat_tes as $kode)
+                                                        <span class="siswa-pill alat-tes alat-{{ $kode }}">{{ \App\Models\Project::ALAT_TES[$kode] ?? $kode }}</span>
+                                                    @endforeach
+                                                </div>
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td><span class="siswa-pill @if ($item->jenis_kelamin === 'P') is-p @endif">{{ $item->jenis_kelamin }}</span></td>
                                         <td class="text-right">
                                             <span class="app-aksi">
@@ -242,7 +307,7 @@
                     </div>
 
                     {{-- Filter yang sedang dipakai dikirim balik, supaya daftar tetap sama setelah menyimpan. --}}
-                    @foreach (['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'cari' => $cari !== '' ? $cari : null] as $nama => $nilai)
+                    @foreach (['sekolah' => $filterSekolah, 'kelas' => $filterKelas, 'projek' => $filterProjek, 'cari' => $cari !== '' ? $cari : null] as $nama => $nilai)
                         @if ($nilai !== null)
                             <input type="hidden" name="{{ $nama }}" value="{{ $nilai }}">
                         @endif
@@ -264,12 +329,15 @@
             // Filter sekolah mengosongkan kelas; filter sekolah dan kelas langsung memuat ulang daftar.
             const filterSekolah = document.getElementById('filter_sekolah');
             const filterKelas = document.getElementById('filter_kelas');
+            const filterProjek = document.getElementById('filter_projek');
 
             filterSekolah?.addEventListener('change', () => {
                 filterKelas.value = '';
+                filterProjek.value = '';
                 document.getElementById('filter-siswa').submit();
             });
             filterKelas?.addEventListener('change', () => document.getElementById('filter-siswa').submit());
+            filterProjek?.addEventListener('change', () => document.getElementById('filter-siswa').submit());
 
             // Formulir PSR-1: kelas yang ditampilkan hanya milik institusi yang dipilih.
             const schoolId = document.getElementById('school_id');
@@ -295,6 +363,34 @@
                 perbaruiKelas();
             });
             perbaruiKelas();
+
+            // Set Proyek: siswa yang dicentang di PSR-2 dikirim sebagai ids[] ke dialog.
+            const dialogProyek = document.getElementById('dialog-set-proyek');
+            const statusProyek = document.getElementById('status-set-proyek');
+            document.querySelector('[data-aksi-set-proyek]')?.addEventListener('click', () => {
+                const terpilih = Array.from(document.querySelectorAll('#daftar-siswa tbody tr'))
+                    .filter((tr) => tr.querySelector('.pilih-baris')?.checked)
+                    .map((tr) => tr.dataset.id);
+                if (terpilih.length === 0) {
+                    statusProyek.textContent = 'Centang minimal satu siswa dulu.';
+                    return;
+                }
+                statusProyek.textContent = '';
+                dialogProyek.querySelector('[data-jumlah-proyek]').textContent = terpilih.length;
+                const wadah = dialogProyek.querySelector('[data-id-siswa]');
+                wadah.innerHTML = '';
+                terpilih.forEach((id) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'ids[]';
+                    input.value = id;
+                    wadah.appendChild(input);
+                });
+                dialogProyek.showModal();
+            });
+            dialogProyek.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', () => dialogProyek.close());
+            });
 
             // Tombol "+ Tambah siswa" membuka PSR-1 sebagai pop-up; tombol yang sama juga menutupnya.
             const formSiswa = document.getElementById('form-siswa');

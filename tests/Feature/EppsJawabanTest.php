@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClassRoom;
 use App\Models\EppsJawaban;
+use App\Models\Project;
 use App\Models\School;
 use App\Models\Student;
 use App\Models\TestParticipant;
@@ -213,12 +214,19 @@ class EppsJawabanTest extends TestCase
     public function test_badge_belum_diisi_di_kolom_epps_hilang_setelah_jawaban_lengkap(): void
     {
         $this->participant = $this->peserta('L', 17);
+        // Titik status EPPS hanya tampil bila proyek siswa memakai alat EPPS.
+        $proyek = Project::create([
+            'school_id' => $this->participant->student->school_id,
+            'nama' => 'Proyek EPPS',
+            'alat_tes' => ['epps'],
+        ]);
+        $this->participant->student->update(['project_id' => $proyek->id]);
         $sekolah = School::first();
         $daftar = route('skoring.index', ['sekolah' => $sekolah->id]);
 
         $this->actingAs($this->operator())->get($daftar)
             ->assertOk()
-            ->assertSee('data-badge="epps"', false);
+            ->assertSee('titik-superskrip titik-belum', false);
 
         EppsJawaban::create([
             'test_participant_id' => $this->participant->id,
@@ -228,7 +236,7 @@ class EppsJawabanTest extends TestCase
 
         $this->actingAs($this->operator())->get($daftar)
             ->assertOk()
-            ->assertDontSee('data-badge="epps"', false);
+            ->assertDontSee('titik-superskrip titik-belum', false);
     }
 
     public function test_tab_hasil_menampilkan_skor_setelah_225_butir_terisi(): void

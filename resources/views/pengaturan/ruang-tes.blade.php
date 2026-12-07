@@ -12,8 +12,8 @@
     @endif
     @error('hapus') <p class="app-danger mb-4 text-sm">{{ $message }}</p> @enderror
 
-    <div class="grid gap-6 lg:grid-cols-3">
-        <div class="app-card lg:col-span-1" data-area="RTS-1">
+    <div class="grid gap-6 lg:grid-cols-12">
+        <div class="app-card lg:col-span-4" data-area="RTS-1">
             <h2 class="mb-4">{{ $ubah ? 'Ubah ruang tes' : 'Tambah ruang tes' }}</h2>
 
             <form method="POST" action="{{ $ubah ? route('ruang-tes.update', $ubah) : route('ruang-tes.store') }}" class="space-y-4">
@@ -49,7 +49,7 @@
             </form>
         </div>
 
-        <div class="app-card lg:col-span-2" data-area="RTS-2">
+        <div class="app-card lg:col-span-8" data-area="RTS-2">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="m-0">Daftar ruang tes</h2>
 

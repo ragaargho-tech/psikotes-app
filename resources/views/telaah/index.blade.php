@@ -48,9 +48,9 @@
         </section>
 
         {{-- TLH-2: ringkasan status --}}
-        <section class="grid grid-cols-2 gap-3 md:grid-cols-4" data-area="TLH-2">
+        <section class="grid grid-cols-2 gap-3 md:grid-cols-12" data-area="TLH-2">
             @foreach (\App\Models\TestParticipant::LABEL_STATUS as $status => $label)
-                <div class="app-card">
+                <div class="app-card md:col-span-3">
                     <p class="app-muted text-sm">{{ $label }}</p>
                     <p class="text-2xl font-semibold">{{ $sebaran['total_status'][$status] }}</p>
                 </div>

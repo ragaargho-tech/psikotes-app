@@ -6,9 +6,12 @@ use App\Http\Requests\SimpanImporSiswaRequest;
 use App\Http\Requests\SimpanSiswaRequest;
 use App\Models\AuditLog;
 use App\Models\ClassRoom;
+use App\Models\Project;
 use App\Models\School;
 use App\Models\Student;
 use App\Services\Data\ImporSiswaService;
+use App\Services\Data\ProyekSiswaService;
+use InvalidArgumentException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,6 +40,36 @@ class PesertaController extends Controller
         return redirect()->route('peserta.index', $this->filterDariForm($request))->with('status', 'siswa-tersimpan')->with('form_terbuka', true);
     }
 
+    /** Set Projek dari PSR-2: siswa yang dicentang dimasukkan ke satu projek, atau dikeluarkan bila kosong. */
+    public function projekMassal(Request $request, ProyekSiswaService $proyek): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:students,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+        ]);
+
+        $projek = isset($data['project_id']) ? Project::find($data['project_id']) : null;
+
+        try {
+            $jumlah = $proyek->aturProjek($data['ids'], $projek);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('peserta.index', $this->filterDariForm($request))->withErrors(['projek' => $e->getMessage()]);
+        }
+
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'aksi' => 'set_projek_massal',
+            'tabel' => 'students',
+            'record_id' => null,
+            'data_lama' => null,
+            'data_baru' => ['diproses' => $jumlah, 'project_id' => $projek?->id],
+        ]);
+
+        return redirect()->route('peserta.index', $this->filterDariForm($request))
+            ->with('status', $projek ? "Projek {$jumlah} siswa berhasil diset." : "Projek {$jumlah} siswa dikosongkan.");
+    }
+
     /** Template berkas impor: judul kolom sesuai yang dibaca ImporSiswaService, plus satu baris contoh (data dummy). */
     public function templateImpor(): StreamedResponse
     {
@@ -44,12 +77,12 @@ class PesertaController extends Controller
         $lembar = $buku->getActiveSheet();
         $lembar->setTitle('Siswa');
         $lembar->fromArray([
-            ['Nama', 'NISN', 'Institusi', 'Kelas', 'JK', 'Tanggal Lahir'],
-            ['Contoh Siswa', '0000000000', 'Nama Institusi', 'X-A', 'L', '01/01/2010'],
+            ['Nama', 'NISN', 'Institusi', 'Kelas', 'JK', 'Tanggal Lahir', 'Proyek'],
+            ['Contoh Siswa', '0000000000', 'Nama Institusi', 'X-A', 'L', '01/01/2010', ''],
         ]);
         // NISN sebagai teks supaya angka nol di depan tidak hilang.
         $lembar->getStyle('B:B')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
-        foreach (range('A', 'F') as $kolom) {
+        foreach (range('A', 'G') as $kolom) {
             $lembar->getColumnDimension($kolom)->setAutoSize(true);
         }
 
@@ -115,11 +148,13 @@ class PesertaController extends Controller
         $filter = $request->validate([
             'sekolah' => ['nullable', 'integer', 'exists:schools,id'],
             'kelas' => ['nullable', 'integer', 'exists:classes,id'],
+            'projek' => ['nullable', 'integer', 'exists:projects,id'],
             'cari' => ['nullable', 'string', 'max:100'],
         ]);
 
         $sekolahTerpilih = isset($filter['sekolah']) ? (int) $filter['sekolah'] : null;
         $kelasTerpilih = isset($filter['kelas']) ? (int) $filter['kelas'] : null;
+        $projekTerpilih = isset($filter['projek']) ? (int) $filter['projek'] : null;
         $cari = trim((string) ($filter['cari'] ?? ''));
 
         // Kelas hanya boleh terpilih bersama sekolahnya; kelas dari sekolah lain diabaikan.
@@ -127,9 +162,15 @@ class PesertaController extends Controller
             $kelasTerpilih = null;
         }
 
-        $siswa = Student::with(['school', 'classRoom'])
+        // Projek hanya boleh terpilih bersama institusinya.
+        if ($projekTerpilih !== null && ! Project::whereKey($projekTerpilih)->where('school_id', $sekolahTerpilih)->exists()) {
+            $projekTerpilih = null;
+        }
+
+        $siswa = Student::with(['school', 'classRoom', 'projek'])
             ->when($sekolahTerpilih, fn ($q) => $q->where('school_id', $sekolahTerpilih))
             ->when($kelasTerpilih, fn ($q) => $q->where('class_id', $kelasTerpilih))
+            ->when($projekTerpilih, fn ($q) => $q->where('project_id', $projekTerpilih))
             ->when($cari !== '', fn ($q) => $q->where(fn ($w) => $w->where('nama', 'like', "%{$cari}%")->orWhere('nisn', 'like', "%{$cari}%")))
             ->orderBy('nama')
             ->paginate(15)
@@ -139,9 +180,11 @@ class PesertaController extends Controller
             'siswa' => $siswa,
             'sekolah' => School::orderBy('nama')->get(),
             'kelas' => ClassRoom::orderBy('nama')->get(),
+            'projek' => Project::orderBy('nama')->get(),
             'ubah' => $ubah,
             'filterSekolah' => $sekolahTerpilih,
             'filterKelas' => $kelasTerpilih,
+            'filterProjek' => $projekTerpilih,
             'cari' => $cari,
         ]);
     }
@@ -149,7 +192,7 @@ class PesertaController extends Controller
     /** Filter sekolah, kelas, dan cari yang sedang dipakai di halaman, supaya tetap berlaku setelah menyimpan. */
     private function filterDariForm(Request $request): array
     {
-        return $request->only(['sekolah', 'kelas', 'cari']);
+        return $request->only(['sekolah', 'kelas', 'projek', 'cari']);
     }
 
     private function catat(Request $request, string $aksi, Student $student, ?array $baru): void

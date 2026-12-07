@@ -47,9 +47,9 @@
                 <li><strong>Tanda sumber norma</strong> selalu ditampilkan. IQ dari norma sementara juga memberi penanda untuk asesor di layar telaah.</li>
             </ol>
 
-            <div class="grid gap-4 lg:grid-cols-2">
+            <div class="grid gap-4 lg:grid-cols-12">
                 @foreach ($skalaCfit as $kode => $skala)
-                    <div class="space-y-2 rounded border p-4">
+                    <div class="space-y-2 rounded border p-4 lg:col-span-6">
                         <h3 class="m-0 text-base font-semibold">{{ $skala['label'] }}</h3>
 
                         @if (! $skala['aktif'])
@@ -150,8 +150,8 @@
                 <li><strong>Konsistensi</strong> dihitung dari skor match dan kelompok norma (lihat di bawah). Hasil rendah memberi penanda untuk asesor.</li>
             </ol>
 
-            <div class="grid gap-4 lg:grid-cols-2">
-                <div class="space-y-2 rounded border p-4">
+            <div class="grid gap-4 lg:grid-cols-12">
+                <div class="space-y-2 rounded border p-4 lg:col-span-6">
                     <h3 class="m-0 text-base font-semibold">Kategori ke skala 1–5</h3>
                     <table class="w-full text-left text-sm">
                         <thead><tr class="border-b"><th class="py-1 pr-3">Kategori</th><th class="py-1 pr-3">Tingkat</th><th class="py-1 pr-3">Normal</th><th class="py-1 pr-3">Nilai tengah terbaik</th></tr></thead>
@@ -170,7 +170,7 @@
                     <p class="m-0 text-sm"><strong>Nilai tengah terbaik</strong> untuk: {{ $variabelEpps->where('jenis_skala', 'tengah')->pluck('nama')->implode(', ') }}.</p>
                 </div>
 
-                <div class="space-y-2 rounded border p-4">
+                <div class="space-y-2 rounded border p-4 lg:col-span-6">
                     <h3 class="m-0 text-base font-semibold">Rumus tujuh aspek</h3>
                     <table class="w-full text-left text-sm">
                         <thead><tr class="border-b"><th class="py-1 pr-3">Aspek</th><th class="py-1 pr-3">Dihitung dari</th></tr></thead>

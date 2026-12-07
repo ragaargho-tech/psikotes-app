@@ -74,7 +74,7 @@
                     <input type="hidden" name="jenis" value="{{ $kunci['jenis'] }}">
 
                     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                        <p class="app-muted m-0 text-xs">Ketik <strong>A</strong> sampai <strong>E</strong> untuk mengisi kunci.</p>
+                        <p class="app-muted m-0 text-xs">Ketik <strong>A</strong> sampai <strong>E</strong>. Kunci kedua boleh dikosongkan; jawaban peserta dihitung benar bila cocok dengan salah satu kunci.</p>
                         <p class="app-muted m-0 text-xs" id="kunci-terisi">Terisi {{ $kunci['terisi'] }} dari {{ $kunci['jumlah'] }} butir</p>
                     </div>
 
@@ -85,9 +85,11 @@
                                 @for ($nomor = 1; $nomor <= $jumlah; $nomor++)
                                     <div class="cfit-butir">
                                         <span class="cfit-nomor">{{ $nomor }}</span>
-                                        <input type="text" name="kunci[{{ $bagian }}][{{ $nomor }}]" value="{{ $kunci['isian'][$bagian][$nomor] ?? '' }}" maxlength="1" autocomplete="off"
-                                               class="cfit-jawab" data-bagian="{{ $bagian }}" data-nomor="{{ $nomor }}"
-                                               aria-label="Kunci bagian {{ $bagian }} nomor {{ $nomor }}">
+                                        @foreach ([0 => 'pertama', 1 => 'kedua'] as $slot => $label)
+                                            <input type="text" name="kunci[{{ $bagian }}][{{ $nomor }}][{{ $slot }}]" value="{{ $kunci['isian'][$bagian][$nomor][$slot] ?? '' }}" maxlength="1" autocomplete="off"
+                                                   class="cfit-jawab" data-bagian="{{ $bagian }}" data-nomor="{{ $nomor }}" data-slot="{{ $slot }}"
+                                                   aria-label="Kunci {{ $label }} bagian {{ $bagian }} nomor {{ $nomor }}">
+                                        @endforeach
                                     </div>
                                 @endfor
                             </div>
@@ -103,17 +105,18 @@
                     (function () {
                         const form = document.getElementById('form-kunci');
                         const semua = Array.from(form.querySelectorAll('.cfit-jawab'));
-                        const peta = new Map(semua.map((el) => [`${el.dataset.bagian}:${el.dataset.nomor}`, el]));
+                        const peta = new Map(semua.map((el) => [`${el.dataset.bagian}:${el.dataset.nomor}:${el.dataset.slot}`, el]));
                         const terisi = document.getElementById('kunci-terisi');
                         const total = {{ $kunci['jumlah'] }};
 
+                        // Satu butir dihitung terisi bila salah satu dari dua kuncinya terisi.
                         const perbaruiTerisi = () => {
-                            const isi = semua.filter((el) => /^[A-E]$/.test(el.value)).length;
-                            terisi.textContent = `Terisi ${isi} dari ${total} butir`;
+                            const butirTerisi = new Set(semua.filter((el) => /^[A-E]$/.test(el.value)).map((el) => `${el.dataset.bagian}:${el.dataset.nomor}`));
+                            terisi.textContent = `Terisi ${butirTerisi.size} dari ${total} butir`;
                         };
 
                         const pindah = (el, dBagian, dNomor) => {
-                            const tujuan = peta.get(`${Number(el.dataset.bagian) + dBagian}:${Number(el.dataset.nomor) + dNomor}`);
+                            const tujuan = peta.get(`${Number(el.dataset.bagian) + dBagian}:${Number(el.dataset.nomor) + dNomor}:${el.dataset.slot}`);
                             if (tujuan) tujuan.focus();
                         };
 
@@ -126,7 +129,7 @@
                             const baris = teks.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
                             baris.forEach((isiBaris, r) => {
                                 isiBaris.split('\t').filter((t) => !/^\s*\d+\s*$/.test(t)).forEach((t, c) => {
-                                    const tujuan = peta.get(`${Number(awal.dataset.bagian) + c}:${Number(awal.dataset.nomor) + r}`);
+                                    const tujuan = peta.get(`${Number(awal.dataset.bagian) + c}:${Number(awal.dataset.nomor) + r}:${awal.dataset.slot}`);
                                     if (!tujuan) return;
                                     const nilai = t.trim().toUpperCase();
                                     if (nilai === '') {

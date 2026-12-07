@@ -89,17 +89,28 @@ class HasilInputService
             ?->label;
     }
 
-    /** @param  array<string, int|string|null>  $cfit */
-    private function simpanCfit(TestParticipant $participant, array $cfit): void
+    /**
+     * @param  array<string, int|string|null>  $cfit
+     * @param  bool  $izinkanTanpaIq  bila true dan IQ tidak bisa dihitung, skor subtes tetap disimpan dengan IQ kosong
+     */
+    public function simpanCfit(TestParticipant $participant, array $cfit, bool $izinkanTanpaIq = false): CfitResult
     {
         $participant->loadMissing(['student', 'testSession']);
 
         $skala = $cfit['skala'] ?? CfitScoringService::SKALA_BAWAAN;
         $usiaBulan = $this->cfitScoring->usiaBulanPadaTanggalTes($participant->student?->tanggal_lahir, $participant->testSession->tanggal);
         $totalRs = (int) $cfit['subtes_1'] + (int) $cfit['subtes_2'] + (int) $cfit['subtes_3'] + (int) $cfit['subtes_4'];
-        $iq = $this->tentukanIq($cfit['iq_manual'] ?? null, $totalRs, $usiaBulan, $skala);
 
-        CfitResult::updateOrCreate(
+        try {
+            $iq = $this->tentukanIq($cfit['iq_manual'] ?? null, $totalRs, $usiaBulan, $skala);
+        } catch (ValidationException $e) {
+            if (! $izinkanTanpaIq) {
+                throw $e;
+            }
+            $iq = ['iq' => null, 'sumber' => null];
+        }
+
+        return CfitResult::updateOrCreate(
             ['test_participant_id' => $participant->id],
             [
                 'skala' => $skala,

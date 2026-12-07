@@ -14,10 +14,12 @@
         @endif
         @error('hapus') <div class="siswa-alert siswa-alert-galat">{{ $message }}</div> @enderror
 
+        @include('skoring.partials.toast-cfit', ['notifikasi' => $notifikasi])
+
         {{-- Filter: jenis institusi, nama institusi, dan kelas. Mengganti filter yang lebih tinggi mengosongkan yang di bawahnya. --}}
         <form method="GET" action="{{ route('skoring.index') }}" class="siswa-kartu mb-6" data-area="HDR-F" id="filter-skor">
             <div class="siswa-kartu-isi flex flex-wrap items-end gap-4">
-                <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-3">
+                <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <div>
                     <label for="filter_jenis" class="siswa-label">Institusi (jenis)</label>
                     <select id="filter_jenis" name="jenis" class="siswa-input">
@@ -37,6 +39,15 @@
                     </select>
                 </div>
                 <div>
+                    <label for="filter_projek" class="siswa-label">Nama projek</label>
+                    <select id="filter_projek" name="projek" class="siswa-input" @disabled($sekolah === null)>
+                        <option value="">Semua projek</option>
+                        @foreach ($daftarProjek as $item)
+                            <option value="{{ $item->id }}" data-sekolah="{{ $item->school_id }}" @selected($projek === $item->id) @disabled($item->school_id !== $sekolah)>{{ $item->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="filter_kelas" class="siswa-label">Kelas</label>
                     <select id="filter_kelas" name="kelas" class="siswa-input" @disabled($sekolah === null)>
                         <option value="">Semua kelas</option>
@@ -49,7 +60,7 @@
                 </div>
                 </div>
                 <div class="flex items-center gap-3 pb-1">
-                    @if ($jenis !== null || $sekolah !== null || $kelas !== null)
+                    @if ($jenis !== null || $sekolah !== null || $projek !== null || $kelas !== null)
                         <a href="{{ route('skoring.index') }}" class="text-sm font-semibold" style="color: var(--primary);">Reset filter</a>
                     @endif
                     <button type="submit" class="siswa-btn">Filter</button>
@@ -74,6 +85,10 @@
                 <p class="siswa-kosong">Belum ada peserta yang bisa ditampilkan.</p>
             @else
                 <div class="overflow-x-auto">
+                    <div class="mb-2 flex flex-wrap items-center gap-4 text-xs" aria-label="Keterangan warna alat tes">
+                        <span class="inline-flex items-center gap-1"><span class="titik-status titik-sebagian"></span> Sudah diisi, belum lengkap</span>
+                        <span class="inline-flex items-center gap-1"><span class="titik-status titik-lengkap"></span> Sudah diisi</span>
+                    </div>
                     <table class="siswa-tabel" data-tabel-urut>
                         <thead>
                             <tr>
@@ -81,6 +96,7 @@
                                 <th>NISN</th>
                                 <th>Institusi</th>
                                 <th>Kelas</th>
+                                <th>Alat tes</th>
                                 <th>Status</th>
                                 <th>
                                     <span class="inline-flex items-center gap-1">
@@ -128,36 +144,38 @@
                                     <td>{{ $item->student?->nisn ?: '-' }}</td>
                                     <td>{{ $item->student?->school?->nama }}</td>
                                     <td>{{ $item->student?->classRoom?->nama ?? '-' }}</td>
+                                    <td>{{ $item->student?->projek ? (implode(', ', $item->student->projek->labelAlatTes()) ?: '-') : '-' }}</td>
                                     <td><span class="status-badge status-{{ $item->status }}">{{ $item->labelStatus() }}</span></td>
                                     <td>
                                         <span class="app-aksi">
                                             @if ($bisaIsi)
-                                                <a href="{{ route('skoring.cfit', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn" title="Ubah CFIT" aria-label="Ubah CFIT {{ $item->student?->nama }}">
+                                                <button type="button" data-buka-cfit="{{ route('skoring.cfit.panel', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah CFIT" aria-label="Ubah CFIT {{ $item->student?->nama }}">
                                                     <i data-lucide="pencil"></i>
-                                                </a>
+                                                    @if ($item->student?->projek && in_array('cfit', $item->student->projek->alat_tes ?? [], true))
+                                                    <span class="titik-status titik-superskrip titik-{{ $item->statusAlatTes('cfit', $jumlahVariabelEpps) }}" title="{{ match ($item->statusAlatTes('cfit', $jumlahVariabelEpps)) { 'lengkap' => 'Sudah diisi', 'sebagian' => 'Sudah diisi, belum lengkap', default => 'Belum diisi' } }}" aria-hidden="true"></span>
+                                                @endif
+                                                </button>
                                             @else
                                                 <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
                                                     <i data-lucide="pencil"></i>
                                                 </span>
                                             @endif
-                                            <span class="siswa-badge-warning">Belum diisi</span>
                                         </span>
                                     </td>
                                     <td>
-                                        @php($eppsLengkap = $item->eppsResult !== null || ($item->eppsJawaban && ! str_contains($item->eppsJawaban->jawaban, '.')))
                                         <span class="app-aksi">
                                             @if ($bisaIsi)
-                                                <a href="{{ route('skoring.epps', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn" title="Ubah EPPS" aria-label="Ubah EPPS {{ $item->student?->nama }}">
+                                                <a href="{{ route('skoring.epps', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah EPPS" aria-label="Ubah EPPS {{ $item->student?->nama }}">
                                                     <i data-lucide="pencil"></i>
+                                                    @if ($item->student?->projek && in_array('epps', $item->student->projek->alat_tes ?? [], true))
+                                                    <span class="titik-status titik-superskrip titik-{{ $item->statusAlatTes('epps', $jumlahVariabelEpps) }}" title="{{ match ($item->statusAlatTes('epps', $jumlahVariabelEpps)) { 'lengkap' => 'Sudah diisi', 'sebagian' => 'Sudah diisi, belum lengkap', default => 'Belum diisi' } }}" aria-hidden="true"></span>
+                                                @endif
                                                 </a>
                                             @else
                                                 <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
                                                     <i data-lucide="pencil"></i>
                                                 </span>
                                             @endif
-                                            @unless ($eppsLengkap)
-                                                <span class="siswa-badge-warning" data-badge="epps">Belum diisi</span>
-                                            @endunless
                                         </span>
                                     </td>
                                     <td class="text-right">
@@ -208,11 +226,18 @@
             const jenis = document.getElementById('filter_jenis');
             const sekolah = document.getElementById('filter_sekolah');
             const kelas = document.getElementById('filter_kelas');
+            const projek = document.getElementById('filter_projek');
 
+            // Kelas dan projek mengikuti institusi yang dipilih; pilihan lama dikosongkan.
             const segarkanKelas = () => {
                 kelas.value = '';
                 kelas.disabled = sekolah.value === '';
                 kelas.querySelectorAll('option[data-sekolah]').forEach((opsi) => {
+                    opsi.disabled = opsi.dataset.sekolah !== sekolah.value;
+                });
+                projek.value = '';
+                projek.disabled = sekolah.value === '';
+                projek.querySelectorAll('option[data-sekolah]').forEach((opsi) => {
                     opsi.disabled = opsi.dataset.sekolah !== sekolah.value;
                 });
             };
@@ -273,6 +298,18 @@
         </form>
     </dialog>
 
+    {{-- Pop-up CFIT 1 dan 2: isinya dimuat dari server saat tombol ubah CFIT diklik. --}}
+    <dialog id="dialog-cfit" class="app-dialog siswa-dialog" style="width: min(1100px, 95vw);" aria-labelledby="dialog-cfit-judul">
+        <div class="mb-4 flex items-center justify-between gap-3 border-b pb-3">
+            <h2 id="dialog-cfit-judul" class="m-0 text-base font-semibold">Skoring CFIT</h2>
+            <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+        </div>
+        <div id="dialog-cfit-isi">
+            <p class="app-muted text-sm">Memuat…</p>
+        </div>
+    </dialog>
+
+    <script src="{{ asset('js/cfit.js') }}"></script>
     <script>
         (function () {
             const dialogImpor = document.getElementById('dialog-impor-alat');
@@ -292,6 +329,37 @@
                 if (event.target === dialogImpor) {
                     dialogImpor.close();
                 }
+            });
+
+            // CFIT: fragmen CFIT 1 dan 2 dimuat dari server, lalu dipasang ke dalam dialog dan diaktifkan.
+            const dialogCfit = document.getElementById('dialog-cfit');
+            const isiCfit = document.getElementById('dialog-cfit-isi');
+            document.querySelectorAll('[data-buka-cfit]').forEach((tombol) => {
+                tombol.addEventListener('click', async () => {
+                    isiCfit.innerHTML = '<p class="app-muted text-sm">Memuat…</p>';
+                    dialogCfit.showModal();
+                    try {
+                        const respons = await fetch(tombol.dataset.bukaCfit, {
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' },
+                        });
+                        if (!respons.ok) {
+                            throw new Error(`Status ${respons.status}`);
+                        }
+                        isiCfit.innerHTML = await respons.text();
+                        window.cfitInit(isiCfit.querySelector('[data-cfit]'));
+                    } catch (galat) {
+                        isiCfit.innerHTML = '<div class="siswa-alert siswa-alert-galat">Pop-up CFIT tidak bisa dimuat. Muat ulang halaman lalu coba lagi.</div>';
+                    }
+                });
+            });
+            dialogCfit.addEventListener('click', (event) => {
+                if (event.target === dialogCfit) {
+                    dialogCfit.close();
+                }
+            });
+            dialogCfit.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', () => dialogCfit.close());
             });
 
             // Galat impor dibuka lagi di pop-up supaya pesannya terlihat.

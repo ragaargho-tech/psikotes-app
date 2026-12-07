@@ -29,14 +29,14 @@ class CfitKunciTest extends TestCase
         $data = [];
         foreach ([1 => 13, 2 => 14, 3 => 13, 4 => 10] as $bagian => $jumlah) {
             for ($nomor = 1; $nomor <= $jumlah; $nomor++) {
-                $data[$bagian][$nomor] = $huruf;
+                $data[$bagian][$nomor] = [0 => $huruf, 1 => ''];
             }
         }
 
         return $data;
     }
 
-    public function test_tab_kunci_soal_menampilkan_jenis_3a_dan_50_butir(): void
+    public function test_tab_kunci_soal_menampilkan_jenis_3a_dan_50_butir_dengan_dua_kotak(): void
     {
         $html = $this->actingAs($this->operator())
             ->get(route('pengaturan.norma.show', ['kode' => 'cfit', 'skala' => 'kunci']))
@@ -45,7 +45,8 @@ class CfitKunciTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('<option value="3A" selected>3A</option>', $html);
-        $this->assertSame(50, substr_count($html, 'class="cfit-jawab"'));
+        // 50 butir, masing-masing dua kotak kunci (pertama dan kedua).
+        $this->assertSame(100, substr_count($html, 'class="cfit-jawab"'));
     }
 
     public function test_kunci_tersimpan_per_jenis_tes_dan_dimuat_ulang(): void
@@ -58,7 +59,7 @@ class CfitKunciTest extends TestCase
         ])->assertRedirect()
             ->assertSessionHas('status', 'kunci-tersimpan');
 
-        $this->assertSame(str_repeat('B', 50), CfitKunci::where('jenis_tes', '3A')->value('kunci'));
+        $this->assertSame(str_repeat('B.', 50), CfitKunci::where('jenis_tes', '3A')->value('kunci'));
 
         $html = $this->actingAs($user)
             ->get(route('pengaturan.norma.show', ['kode' => 'cfit', 'skala' => 'kunci', 'jenis' => '3A']))
@@ -101,5 +102,25 @@ class CfitKunciTest extends TestCase
             'jenis' => '9Z',
             'kunci' => $this->kunciPenuh('A'),
         ])->assertSessionHasErrors(['jenis']);
+    }
+
+    public function test_tiap_butir_bisa_punya_dua_kunci_dan_kunci_kedua_sama_dikosongkan(): void
+    {
+        $user = $this->operator();
+        $data = $this->kunciPenuh('B');
+        $data[1][1] = [0 => 'A', 1 => 'B'];   // dua kunci berbeda: AB
+        $data[1][2] = [0 => 'C', 1 => 'c'];   // kunci kedua sama dengan yang pertama: disimpan C.
+        $data[1][3] = [0 => '', 1 => 'D'];    // hanya kunci kedua: .D
+
+        $this->actingAs($user)->put(route('pengaturan.norma.kunci.simpan', ['kode' => 'cfit']), [
+            'jenis' => '3A',
+            'kunci' => $data,
+        ])->assertSessionHas('status', 'kunci-tersimpan');
+
+        $tersimpan = CfitKunci::where('jenis_tes', '3A')->value('kunci');
+        $this->assertSame('AB', substr($tersimpan, 0, 2));
+        $this->assertSame('C.', substr($tersimpan, 2, 2));
+        $this->assertSame('.D', substr($tersimpan, 4, 2));
+        $this->assertSame(100, strlen($tersimpan));
     }
 }

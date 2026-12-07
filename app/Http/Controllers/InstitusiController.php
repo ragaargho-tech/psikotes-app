@@ -6,6 +6,7 @@ use App\Http\Requests\SimpanImporInstitusiRequest;
 use App\Http\Requests\SimpanInstitusiRequest;
 use App\Http\Requests\SimpanKelasRequest;
 use App\Models\AuditLog;
+use App\Models\Project;
 use App\Models\School;
 use App\Services\Data\ImporInstitusiService;
 use Illuminate\Http\RedirectResponse;
@@ -136,11 +137,22 @@ class InstitusiController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // Panel PRJ: projek milik institusi yang dipilih (klik nama institusi). Ubah projek lewat ?ubah_projek=ID.
+        $sekolahPilih = $request->filled('sekolah') ? School::find((int) $request->query('sekolah')) : null;
+        $projek = $sekolahPilih?->projects()->withCount('students')->orderBy('nama')->get() ?? collect();
+        $ubahProjek = $sekolahPilih && $request->filled('ubah_projek')
+            ? $projek->firstWhere('id', (int) $request->query('ubah_projek'))
+            : null;
+
         return view('institusi.index', [
             'institusi' => $institusi,
             'ubah' => $ubah,
             'cari' => $cari,
             'kelasInstitusi' => $ubah?->classes()->orderBy('nama')->get() ?? collect(),
+            'sekolahPilih' => $sekolahPilih,
+            'projek' => $projek,
+            'ubahProjek' => $ubahProjek,
+            'alatTes' => Project::ALAT_TES,
         ]);
     }
 

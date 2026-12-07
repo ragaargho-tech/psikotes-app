@@ -30,8 +30,8 @@
             </div>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
-            <div class="siswa-kartu">
+        <div class="grid gap-6 lg:grid-cols-12">
+            <div class="siswa-kartu lg:col-span-6">
                 <div class="siswa-kartu-judul"><h2>Data peserta</h2></div>
                 <div class="siswa-kartu-isi">
                     <table class="siswa-tabel">
@@ -46,7 +46,7 @@
                 </div>
             </div>
 
-            <div class="siswa-kartu">
+            <div class="siswa-kartu lg:col-span-6">
                 <div class="siswa-kartu-judul"><h2>Kelengkapan hasil</h2></div>
                 <div class="siswa-kartu-isi">
                     <table class="siswa-tabel">

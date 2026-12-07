@@ -8,11 +8,13 @@ use App\Models\AuditLog;
 use App\Models\ClassRoom;
 use App\Models\EppsScore;
 use App\Models\EppsVariable;
+use App\Models\Project;
 use App\Models\School;
 use App\Models\TestParticipant;
 use App\Services\Psikotes\CfitScoringService;
 use App\Services\Psikotes\HasilInputService;
 use App\Services\Psikotes\TelaahService;
+use App\Support\NotifikasiCfit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,12 +39,14 @@ class SkoringController extends Controller
         $filter = $request->validate([
             'jenis' => ['nullable', Rule::in(array_keys(School::JENIS))],
             'sekolah' => ['nullable', 'integer', 'exists:schools,id'],
+            'projek' => ['nullable', 'integer', 'exists:projects,id'],
             'kelas' => ['nullable', 'integer', 'exists:classes,id'],
         ]);
 
         $jenis = $filter['jenis'] ?? null;
         $sekolah = isset($filter['sekolah']) ? (int) $filter['sekolah'] : null;
         $kelas = isset($filter['kelas']) ? (int) $filter['kelas'] : null;
+        $projek = isset($filter['projek']) ? (int) $filter['projek'] : null;
 
         // Nama institusi harus sesuai jenis yang dipilih; kelas harus milik institusi yang dipilih.
         if ($sekolah !== null && $jenis !== null && ! School::whereKey($sekolah)->where('jenis', $jenis)->exists()) {
@@ -51,15 +55,20 @@ class SkoringController extends Controller
         if ($kelas !== null && ($sekolah === null || ! ClassRoom::whereKey($kelas)->where('school_id', $sekolah)->exists())) {
             $kelas = null;
         }
+        // Projek hanya bisa dipilih untuk institusi yang dipilih.
+        if ($projek !== null && ($sekolah === null || ! Project::whereKey($projek)->where('school_id', $sekolah)->exists())) {
+            $projek = null;
+        }
 
-        $adaFilter = $jenis !== null || $sekolah !== null || $kelas !== null;
+        $adaFilter = $jenis !== null || $sekolah !== null || $kelas !== null || $projek !== null;
 
         $peserta = $adaFilter
-            ? TestParticipant::with(['student.school', 'student.classRoom', 'testSession', 'eppsJawaban', 'eppsResult'])
+            ? TestParticipant::with(['student.school', 'student.classRoom', 'student.projek', 'testSession', 'eppsJawaban', 'eppsResult.scores', 'cfitResult', 'cfitJawaban'])
                 // Peserta yang sudah final tidak lagi ditampilkan di daftar skor.
                 ->where('status', '!=', TestParticipant::STATUS_FINAL)
                 ->when($jenis, fn ($q) => $q->whereHas('student.school', fn ($s) => $s->where('jenis', $jenis)))
                 ->when($sekolah, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('school_id', $sekolah)))
+                ->when($projek, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('project_id', $projek)))
                 ->when($kelas, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('class_id', $kelas)))
                 ->orderBy('no_urut')
                 ->paginate(15)
@@ -71,8 +80,12 @@ class SkoringController extends Controller
             'jenis' => $jenis,
             'sekolah' => $sekolah,
             'kelas' => $kelas,
+            'projek' => $projek,
+            'jumlahVariabelEpps' => EppsVariable::count(),
+            'daftarProjek' => Project::orderBy('nama')->get(),
             'daftarSekolah' => School::when($jenis, fn ($q) => $q->where('jenis', $jenis))->orderBy('nama')->get(),
             'daftarKelas' => ClassRoom::orderBy('nama')->get(),
+            'notifikasi' => NotifikasiCfit::dari(),
         ]);
     }
 

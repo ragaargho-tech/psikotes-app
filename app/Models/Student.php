@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Student extends Model
 {
     // NIS tidak dipakai lagi (hanya NISN); kolom nis di tabel dibiarkan untuk data lama.
-    protected $fillable = ['school_id', 'class_id', 'ruang_tes_id', 'tanggal_tes', 'nisn', 'nama', 'jenis_kelamin', 'tanggal_lahir'];
+    protected $fillable = ['school_id', 'class_id', 'ruang_tes_id', 'project_id', 'tanggal_tes', 'nisn', 'nama', 'jenis_kelamin', 'tanggal_lahir'];
 
     protected function casts(): array
     {
@@ -27,6 +27,11 @@ class Student extends Model
     public function classRoom(): BelongsTo
     {
         return $this->belongsTo(ClassRoom::class, 'class_id');
+    }
+
+    public function projek(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     public function ruangTes(): BelongsTo

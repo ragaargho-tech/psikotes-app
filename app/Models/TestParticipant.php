@@ -29,6 +29,46 @@ class TestParticipant extends Model
 
     protected $fillable = ['test_session_id', 'student_id', 'no_urut', 'status', 'kraepelin_catatan'];
 
+    /** Status pengisian satu alat tes: belum diisi, sudah diisi tapi belum lengkap, atau sudah lengkap. */
+    public const ALAT_BELUM = 'belum';
+    public const ALAT_SEBAGIAN = 'sebagian';
+    public const ALAT_LENGKAP = 'lengkap';
+
+    /**
+     * Aturan per alat tes. CFIT lengkap bila keempat subtes terisi; EPPS lengkap bila kategori semua variabel terisi;
+     * Kraepelin lengkap bila catatan terisi. IST dan PAPI Kostick belum punya data di aplikasi, jadi selalu belum diisi.
+     * Relasi harus sudah dimuat (eager load) agar tidak memicu kueri per baris.
+     */
+    public function statusAlatTes(string $kode, int $jumlahVariabelEpps): string
+    {
+        return match ($kode) {
+            'cfit' => $this->statusCfit(),
+            'epps' => $this->statusEpps($jumlahVariabelEpps),
+            'kraepelin' => filled($this->kraepelin_catatan) ? self::ALAT_LENGKAP : self::ALAT_BELUM,
+            default => self::ALAT_BELUM,
+        };
+    }
+
+    private function statusCfit(): string
+    {
+        $hasil = $this->cfitResult;
+        if ($hasil !== null && collect([1, 2, 3, 4])->every(fn ($n) => $hasil->{"subtes_{$n}"} !== null)) {
+            return self::ALAT_LENGKAP;
+        }
+
+        return $hasil !== null || $this->cfitJawaban !== null ? self::ALAT_SEBAGIAN : self::ALAT_BELUM;
+    }
+
+    private function statusEpps(int $jumlahVariabel): string
+    {
+        $hasil = $this->eppsResult;
+        if ($hasil !== null && $jumlahVariabel > 0 && $hasil->scores->count() >= $jumlahVariabel) {
+            return self::ALAT_LENGKAP;
+        }
+
+        return $hasil !== null || $this->eppsJawaban !== null ? self::ALAT_SEBAGIAN : self::ALAT_BELUM;
+    }
+
     public function labelStatus(): string
     {
         return self::LABEL_STATUS[$this->status] ?? $this->status;

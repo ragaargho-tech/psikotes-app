@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Asesor\TelaahController;
 use App\Http\Controllers\InstitusiController;
+use App\Http\Controllers\ProjekController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PanduanController;
 use App\Http\Controllers\PengaturanController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'role:operator|admin'])->group(function () {
     Route::post('/peserta', [PesertaController::class, 'store'])->name('peserta.store');
     Route::get('/peserta/template-impor', [PesertaController::class, 'templateImpor'])->name('peserta.template-impor');
     Route::post('/peserta/impor', [PesertaController::class, 'impor'])->name('peserta.impor');
+    Route::post('/peserta/massal/projek', [PesertaController::class, 'projekMassal'])->name('peserta.massal.projek');
     Route::get('/peserta/{student}/ubah', [PesertaController::class, 'edit'])->name('peserta.edit');
     Route::put('/peserta/{student}', [PesertaController::class, 'update'])->name('peserta.update');
     Route::delete('/peserta/{student}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
@@ -57,6 +59,9 @@ Route::middleware(['auth', 'role:operator|admin'])->group(function () {
     Route::put('/institusi/{school}', [InstitusiController::class, 'update'])->name('institusi.update');
     Route::delete('/institusi/{school}', [InstitusiController::class, 'destroy'])->name('institusi.destroy');
     Route::post('/institusi/{school}/kelas', [InstitusiController::class, 'simpanKelas'])->name('institusi.kelas.store');
+    Route::post('/institusi/{school}/projek', [ProjekController::class, 'store'])->name('institusi.projek.store');
+    Route::put('/projek/{project}', [ProjekController::class, 'update'])->name('projek.update');
+    Route::delete('/projek/{project}', [ProjekController::class, 'destroy'])->name('projek.destroy');
 
     Route::get('/sesi-tes', [SesiTesController::class, 'index'])->name('sesi-tes.index');
     Route::get('/sesi-tes/daftar-hadir', [SesiTesController::class, 'daftarHadir'])->name('sesi-tes.daftar-hadir');
@@ -84,6 +89,8 @@ Route::middleware(['auth', 'role:skorer|operator|admin'])->prefix('skoring')->na
     Route::put('/{participant}/epps', [SkoringEppsController::class, 'update'])->name('epps.simpan');
     Route::get('/{participant}/cfit', [SkoringCfitController::class, 'edit'])->name('cfit');
     Route::put('/{participant}/cfit', [SkoringCfitController::class, 'update'])->name('cfit.simpan');
+    Route::get('/{participant}/cfit/panel', [SkoringCfitController::class, 'panel'])->name('cfit.panel');
+    Route::put('/{participant}/cfit/hasil', [SkoringCfitController::class, 'hasil'])->name('cfit.hasil');
     Route::delete('/{participant}', [SkoringController::class, 'hapus'])->name('hapus');
     Route::get('/{participant}', [SkoringController::class, 'edit'])->name('edit');
     Route::put('/{participant}', [SkoringController::class, 'update'])->name('update');
