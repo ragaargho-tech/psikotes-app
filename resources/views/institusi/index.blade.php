@@ -60,7 +60,6 @@
                         <thead>
                             <tr class="border-b">
                                 <th class="py-2 pr-3">Nama</th>
-                                <th class="py-2 pr-3">Jenis</th>
                                 <th class="py-2 pr-3">Alamat</th>
                                 <th class="py-2 pr-3">Kelas</th>
                                 <th class="py-2 pr-3">Siswa</th>
@@ -75,7 +74,6 @@
                                            class="font-semibold {{ $sekolahPilih?->is($item) ? '' : 'hover:underline' }}"
                                            style="color: var(--primary);">{{ $item->nama }}</a>
                                     </td>
-                                    <td class="py-2 pr-3">{{ \App\Models\School::JENIS[$item->jenis] ?? $item->jenis }}</td>
                                     <td class="py-2 pr-3">{{ $item->alamat ?: '-' }}</td>
                                     <td class="py-2 pr-3">{{ $item->classes_count }}</td>
                                     <td class="py-2 pr-3">{{ $item->students_count }}</td>
@@ -211,16 +209,6 @@
         </div>
 
         <div>
-            <label for="jenis" class="mb-1 block text-sm font-semibold">Jenis institusi</label>
-            <select id="jenis" name="jenis" class="w-full rounded border px-3 py-2">
-                @foreach (\App\Models\School::JENIS as $kode => $label)
-                    <option value="{{ $kode }}" @selected(old('jenis', $ubah?->jenis ?? \App\Models\School::JENIS_SEKOLAH) === $kode)>{{ $label }}</option>
-                @endforeach
-            </select>
-            @error('jenis') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
             <label for="alamat" class="mb-1 block text-sm font-semibold">Alamat (opsional)</label>
             <textarea id="alamat" name="alamat" rows="3" class="w-full rounded border px-3 py-2">{{ old('alamat', $ubah?->alamat) }}</textarea>
             @error('alamat') <p class="app-danger mt-1 text-sm">{{ $message }}</p> @enderror
@@ -283,8 +271,7 @@
             </div>
 
             <p class="app-muted text-sm">
-                Isi kolom <strong>Nama Institusi</strong> (wajib). Kolom <strong>Jenis</strong> (Sekolah atau Perorangan) dan
-                <strong>Alamat</strong> boleh dikosongkan. Institusi yang namanya sudah ada akan dilewati.
+                Isi kolom <strong>Nama Institusi</strong> (wajib). Kolom <strong>Alamat</strong> boleh dikosongkan. Institusi yang namanya sudah ada akan dilewati.
             </p>
 
             <div>
@@ -315,7 +302,7 @@
                 window.history.replaceState(null, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams : ''));
             }
         });
-        @if ($ubah || $errors->hasAny(['nama', 'jenis', 'alamat', 'kelas_nama', 'kelas_angkatan']) || request()->boolean('tambah'))
+        @if ($ubah || $errors->hasAny(['nama', 'alamat', 'kelas_nama', 'kelas_angkatan']) || request()->boolean('tambah'))
             dialogInstitusi.showModal();
         @endif
 

@@ -210,33 +210,57 @@
             formHasil.querySelector('[data-hasil-manual="kategori"]').textContent = kategoriUntuk(iq)?.kategori ?? '-';
         };
         subtesManual.forEach((el) => el.addEventListener('input', hitungManual));
-        iqManual.addEventListener('input', hitungManual);
+        iqManual.addEventListener('input', () => {
+            iqInfo.classList.add('hidden');
+            hitungManual();
+        });
+
+        // Ikon sinkron: IQ dihitung dari total RS lewat Tabel B Skala 3, kolom usia saat tes. Hasilnya bisa diubah manual.
+        const iqInfo = formHasil.querySelector('[data-iq-info]');
+        formHasil.querySelector('[data-hitung-iq]')?.addEventListener('click', () => {
+            const total = subtesManual.reduce((jumlah, el) => jumlah + (Number(el.value) || 0), 0);
+            let pesan = '';
+            if (DATA.kolom === null) {
+                pesan = 'Tanggal lahir belum diisi, IQ belum bisa dihitung.';
+            } else {
+                const nilai = DATA.tabelB.find((b) => b.skor_total === total)?.iq[DATA.kolom];
+                if (nilai && /^\d+$/.test(nilai)) {
+                    iqManual.value = nilai;
+                } else {
+                    pesan = `Total RS ${total} tidak ada di Tabel B untuk usia ini.`;
+                }
+            }
+            iqInfo.textContent = pesan;
+            iqInfo.classList.toggle('hidden', pesan === '');
+            hitungManual();
+        });
 
         // Pilihan mode: +Pilihan atau +Hasil. Hanya satu form yang tampil dan dikirim.
         // Awal: kedua panel tersembunyi. Mode null = tidak ada panel yang terbuka.
-        const tombolMode = Array.from(root.querySelectorAll('[data-mode]'));
-        let modeAktif = null;
+        // Dropdown mode: "Input Jawaban" menampilkan CFIT 2, "Input Hasil" menampilkan CFIT 2 Hasil.
+        // Yang disimpan adalah data dari mode yang dipilih. Kosong = tidak ada panel yang terbuka.
+        const pemilihMode = root.querySelector('[data-mode-pilih]');
         const setMode = (mode) => {
-            modeAktif = mode;
             formPilihan.classList.toggle('hidden', mode !== 'pilihan');
             formHasil.classList.toggle('hidden', mode !== 'hasil');
-            tombolMode.forEach((t) => {
-                const aktif = t.dataset.mode === mode;
-                // siswa-btn selalu ada (bentuk dasar); hanya warnanya yang berganti.
-                t.classList.toggle('siswa-btn-kedua', !aktif);
-                t.setAttribute('aria-pressed', aktif ? 'true' : 'false');
-            });
             if (mode === 'hasil') hitungManual();
         };
-        // Klik tombol mode membuka panelnya; klik ulang tombol yang sama menutupnya.
-        tombolMode.forEach((t) => t.addEventListener('click', () => setMode(modeAktif === t.dataset.mode ? null : t.dataset.mode)));
+        pemilihMode.addEventListener('change', () => setMode(pemilihMode.value || null));
 
-        // Tombol Kembali di pop-up menutup dialog induknya.
-        root.querySelector('[data-tutup-cfit]')?.addEventListener('click', () => {
-            root.closest('dialog')?.close();
+        // Reset: menghapus semua jawaban dan hasil yang tersimpan, setelah konfirmasi.
+        root.querySelector('#form-reset')?.addEventListener('submit', (e) => {
+            if (!window.confirm('Reset semua jawaban dan hasil CFIT peserta ini? Data yang sudah tersimpan akan dihapus.')) {
+                e.preventDefault();
+            }
         });
 
-        setMode(null);
+        // Tombol Kembali di pop-up menutup dialog induknya.
+        root.querySelectorAll('[data-tutup-cfit]').forEach((tombol) => tombol.addEventListener('click', () => {
+            root.closest('dialog')?.close();
+        }));
+
+        // Mode awal mengikuti pilihan dropdown dari server (mode terakhir yang disimpan).
+        setMode(pemilihMode.value || null);
         perbaruiTerisi();
         hitungManual();
     }

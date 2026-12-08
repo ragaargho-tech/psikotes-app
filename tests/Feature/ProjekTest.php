@@ -34,7 +34,7 @@ class ProjekTest extends TestCase
 
     private function sekolah(string $nama = 'SMA Dummy'): School
     {
-        return School::create(['nama' => $nama, 'jenis' => School::JENIS_SEKOLAH]);
+        return School::create(['nama' => $nama]);
     }
 
     private function siswa(School $sekolah, string $nama, ?Project $projek = null): Student

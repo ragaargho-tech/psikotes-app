@@ -27,7 +27,7 @@ class StatusAlatTesTest extends TestCase
 
     private function peserta(array $alat = ['cfit']): TestParticipant
     {
-        $sekolah = School::create(['nama' => 'SMA Status', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Status']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Projek Status', 'alat_tes' => $alat]);
         $siswa = Student::create(['school_id' => $sekolah->id, 'project_id' => $projek->id, 'nama' => 'Siswa Status', 'jenis_kelamin' => 'L']);
         $sesi = TestSession::create(['school_id' => $sekolah->id, 'tanggal' => '2026-12-03', 'ruang' => 'Lab']);
@@ -77,7 +77,7 @@ class StatusAlatTesTest extends TestCase
         $operator->assignRole('operator');
 
         $this->actingAs($operator)
-            ->get(route('skoring.index', ['sekolah' => $peserta->student->school_id]))
+            ->get(route('skoring.index', ['sekolah' => $peserta->student->school_id, 'projek' => $peserta->student->project_id]))
             ->assertOk()
             ->assertSee('titik-superskrip titik-belum', false);
     }

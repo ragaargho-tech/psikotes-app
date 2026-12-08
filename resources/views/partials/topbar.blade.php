@@ -49,6 +49,20 @@
                 {{ $user->name }}
                 <small>{{ $user->roleLabel() }}</small>
             </h4>
+            <div class="app-palet">
+                <span class="app-palet-judul">Palet warna</span>
+                <form method="POST" action="{{ route('pengaturan.warna.update') }}" class="app-palet-pilihan">
+                    @csrf
+                    @method('PATCH')
+                    @foreach (config('theme_colors.palet') as $kunci => $palet)
+                        <button type="submit" name="palet" value="{{ $kunci }}"
+                                class="app-palet-lingkaran{{ $user->paletAktif()['aksen'] === $palet['aksen'] ? ' is-aktif' : '' }}"
+                                style="--warna: {{ $palet['aksen'] }};"
+                                title="{{ $palet['label'] }}" aria-label="Palet {{ $palet['label'] }}"
+                                aria-pressed="{{ $user->paletAktif()['aksen'] === $palet['aksen'] ? 'true' : 'false' }}"></button>
+                    @endforeach
+                </form>
+            </div>
             <a href="{{ route('profile.edit') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

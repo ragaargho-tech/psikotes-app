@@ -16,19 +16,10 @@
 
         @include('skoring.partials.toast-cfit', ['notifikasi' => $notifikasi])
 
-        {{-- Filter: jenis institusi, nama institusi, dan kelas. Mengganti filter yang lebih tinggi mengosongkan yang di bawahnya. --}}
+        {{-- Filter: nama institusi, projek, dan kelas. Mengganti filter yang lebih tinggi mengosongkan yang di bawahnya. --}}
         <form method="GET" action="{{ route('skoring.index') }}" class="siswa-kartu mb-6" data-area="HDR-F" id="filter-skor">
             <div class="siswa-kartu-isi flex flex-wrap items-end gap-4">
-                <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <div>
-                    <label for="filter_jenis" class="siswa-label">Institusi (jenis)</label>
-                    <select id="filter_jenis" name="jenis" class="siswa-input">
-                        <option value="">Semua jenis</option>
-                        @foreach (\App\Models\School::JENIS as $kode => $label)
-                            <option value="{{ $kode }}" @selected($jenis === $kode)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-3">
                 <div>
                     <label for="filter_sekolah" class="siswa-label">Nama institusi</label>
                     <select id="filter_sekolah" name="sekolah" class="siswa-input">
@@ -60,7 +51,7 @@
                 </div>
                 </div>
                 <div class="flex items-center gap-3 pb-1">
-                    @if ($jenis !== null || $sekolah !== null || $projek !== null || $kelas !== null)
+                    @if ($sekolah !== null || $projek !== null || $kelas !== null)
                         <a href="{{ route('skoring.index') }}" class="text-sm font-semibold" style="color: var(--primary);">Reset filter</a>
                     @endif
                     <button type="submit" class="siswa-btn">Filter</button>
@@ -80,7 +71,7 @@
             </div>
 
             @if ($peserta === null)
-                <p class="siswa-kosong">Pilih minimal satu filter untuk menampilkan daftar peserta.</p>
+                <p class="siswa-kosong">Pilih institusi dan nama projek, lalu klik Filter untuk menampilkan daftar peserta.</p>
             @elseif ($peserta->isEmpty())
                 <p class="siswa-kosong">Belum ada peserta yang bisa ditampilkan.</p>
             @else
@@ -98,7 +89,8 @@
                                 <th>Kelas</th>
                                 <th>Alat tes</th>
                                 <th>Status</th>
-                                <th>
+                                @if ($tampilCfit)
+<th>
                                     <span class="inline-flex items-center gap-1">
                                         CFIT
                                         <button type="button" class="app-aksi-btn" title="Unggah hasil scan CFIT" aria-label="Unggah hasil scan CFIT">
@@ -113,7 +105,9 @@
                                         </button>
                                     </span>
                                 </th>
-                                <th>
+@endif
+                                @if ($tampilEpps)
+<th>
                                     <span class="inline-flex items-center gap-1">
                                         EPPS
                                         <button type="button" class="app-aksi-btn" data-buka-impor="epps" title="Impor hasil XLS EPPS" aria-label="Impor hasil XLS EPPS">
@@ -123,6 +117,10 @@
                                         </button>
                                     </span>
                                 </th>
+@endif
+                                @if ($tampilPapi)
+                                    <th>PAPI Kostick</th>
+                                @endif
                                 <th class="text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -146,10 +144,11 @@
                                     <td>{{ $item->student?->classRoom?->nama ?? '-' }}</td>
                                     <td>{{ $item->student?->projek ? (implode(', ', $item->student->projek->labelAlatTes()) ?: '-') : '-' }}</td>
                                     <td><span class="status-badge status-{{ $item->status }}">{{ $item->labelStatus() }}</span></td>
-                                    <td>
+                                    @if ($tampilCfit)
+<td>
                                         <span class="app-aksi">
                                             @if ($bisaIsi)
-                                                <button type="button" data-buka-cfit="{{ route('skoring.cfit.panel', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah CFIT" aria-label="Ubah CFIT {{ $item->student?->nama }}">
+                                                <button type="button" data-buka-cfit="{{ route('skoring.cfit.panel', [$item] + request()->only(['sekolah', 'kelas', 'projek'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah CFIT" aria-label="Ubah CFIT {{ $item->student?->nama }}">
                                                     <i data-lucide="pencil"></i>
                                                     @if ($item->student?->projek && in_array('cfit', $item->student->projek->alat_tes ?? [], true))
                                                     <span class="titik-status titik-superskrip titik-{{ $item->statusAlatTes('cfit', $jumlahVariabelEpps) }}" title="{{ match ($item->statusAlatTes('cfit', $jumlahVariabelEpps)) { 'lengkap' => 'Sudah diisi', 'sebagian' => 'Sudah diisi, belum lengkap', default => 'Belum diisi' } }}" aria-hidden="true"></span>
@@ -162,15 +161,17 @@
                                             @endif
                                         </span>
                                     </td>
-                                    <td>
+@endif
+                                    @if ($tampilEpps)
+<td>
                                         <span class="app-aksi">
                                             @if ($bisaIsi)
-                                                <a href="{{ route('skoring.epps', [$item] + request()->only(['jenis', 'sekolah', 'kelas'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah EPPS" aria-label="Ubah EPPS {{ $item->student?->nama }}">
+                                                <button type="button" data-buka-epps="{{ route('skoring.epps.panel', [$item] + request()->only(['sekolah', 'kelas', 'projek'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah EPPS" aria-label="Ubah EPPS {{ $item->student?->nama }}">
                                                     <i data-lucide="pencil"></i>
                                                     @if ($item->student?->projek && in_array('epps', $item->student->projek->alat_tes ?? [], true))
                                                     <span class="titik-status titik-superskrip titik-{{ $item->statusAlatTes('epps', $jumlahVariabelEpps) }}" title="{{ match ($item->statusAlatTes('epps', $jumlahVariabelEpps)) { 'lengkap' => 'Sudah diisi', 'sebagian' => 'Sudah diisi, belum lengkap', default => 'Belum diisi' } }}" aria-hidden="true"></span>
                                                 @endif
-                                                </a>
+                                                </button>
                                             @else
                                                 <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
                                                     <i data-lucide="pencil"></i>
@@ -178,6 +179,19 @@
                                             @endif
                                         </span>
                                     </td>
+@endif
+                                    @if ($tampilPapi)
+                                        <td>
+                                            <span class="app-aksi">
+                                                @if ($item->student?->projek && in_array('papi_kostick', $item->student->projek->alat_tes ?? [], true))
+                                                    <button type="button" data-buka-papi="{{ route('skoring.papi.panel', [$item] + request()->only(['sekolah', 'kelas', 'projek'])) }}" class="app-aksi-btn punya-superskrip" title="Ubah PAPI Kostick" aria-label="Ubah PAPI Kostick {{ $item->student?->nama }}">
+                                                        <i data-lucide="pencil"></i>
+                                                        <span class="titik-status titik-superskrip titik-{{ $item->statusAlatTes('papi_kostick', $jumlahVariabelEpps) }}" title="{{ match ($item->statusAlatTes('papi_kostick', $jumlahVariabelEpps)) { 'lengkap' => 'Sudah diisi', 'sebagian' => 'Sudah diisi, belum lengkap', default => 'Belum diisi' } }}" aria-hidden="true"></span>
+                                                    </button>
+                                                @endif
+                                            </span>
+                                        </td>
+                                    @endif
                                     <td class="text-right">
                                         <span class="app-aksi">
                                             <a href="{{ route('skoring.lihat', $item) }}" class="app-aksi-btn" title="Lihat" aria-label="Lihat {{ $item->student?->nama }}">
@@ -190,6 +204,17 @@
                                             @else
                                                 <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa diubah" aria-hidden="true">
                                                     <i data-lucide="pencil"></i>
+                                                </span>
+                                            @endif
+                                            @if ($bisaIsi)
+                                                <button type="button" class="app-aksi-btn" title="Reset jawaban" aria-label="Reset jawaban {{ $item->student?->nama }}"
+                                                        data-reset-url="{{ route('skoring.reset', $item) }}"
+                                                        data-reset-nama="{{ $item->student?->nama }}">
+                                                    <i data-lucide="rotate-ccw"></i>
+                                                </button>
+                                            @else
+                                                <span class="app-aksi-btn is-nonaktif" title="Hanya peserta draf yang bisa direset" aria-hidden="true">
+                                                    <i data-lucide="rotate-ccw"></i>
                                                 </span>
                                             @endif
                                             @if ($bisaLepas)
@@ -220,10 +245,42 @@
 
     <x-konfirmasi-hapus />
 
+    {{-- Reset jawaban peserta: tombol konfirmasi aktif hanya setelah pengguna mengetik HAPUS. --}}
+    <dialog id="dialog-reset" class="app-dialog siswa-dialog" aria-labelledby="dialog-reset-judul" data-area="DLG-2">
+        <form method="POST" id="dialog-reset-form" class="space-y-4">
+            @csrf
+            @method('DELETE')
+            @foreach (['sekolah', 'kelas', 'projek'] as $nama)
+                @if (request($nama))
+                    <input type="hidden" name="{{ $nama }}" value="{{ request($nama) }}">
+                @endif
+            @endforeach
+
+            <div class="flex items-start gap-3">
+                <span class="app-dialog-ikon"><i data-lucide="triangle-alert"></i></span>
+                <div>
+                    <h2 id="dialog-reset-judul" class="m-0 text-base font-semibold">Reset semua jawaban?</h2>
+                    <p class="mt-2 mb-0 text-sm">
+                        Semua jawaban CFIT, EPPS, dan PAPI <strong id="dialog-reset-nama"></strong>, beserta hasilnya, akan dihapus. Tindakan ini tidak bisa dibatalkan.
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <label for="dialog-reset-konfirmasi" class="siswa-label">Ketik <strong>HAPUS</strong> untuk melanjutkan</label>
+                <input id="dialog-reset-konfirmasi" type="text" autocomplete="off" class="siswa-input w-full" placeholder="HAPUS">
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" class="siswa-btn siswa-btn-kedua" data-tutup-dialog>Batal</button>
+                <button type="submit" id="dialog-reset-ya" class="siswa-btn siswa-btn-danger" disabled>Reset jawaban</button>
+            </div>
+        </form>
+    </dialog>
+
     <script>
         (function () {
             // Filter hanya dijalankan lewat tombol Filter. Di sini hanya menjaga pilihan yang saling bergantung.
-            const jenis = document.getElementById('filter_jenis');
             const sekolah = document.getElementById('filter_sekolah');
             const kelas = document.getElementById('filter_kelas');
             const projek = document.getElementById('filter_projek');
@@ -242,12 +299,26 @@
                 });
             };
 
-            jenis.addEventListener('change', () => {
-                sekolah.value = '';
-                segarkanKelas();
-            });
-
             sekolah.addEventListener('change', segarkanKelas);
+        })();
+
+        // Reset jawaban peserta: tombol konfirmasi aktif hanya setelah mengetik HAPUS.
+        (function () {
+            const dialog = document.getElementById('dialog-reset');
+            const form = document.getElementById('dialog-reset-form');
+            const isian = document.getElementById('dialog-reset-konfirmasi');
+            const tombol = document.getElementById('dialog-reset-ya');
+
+            document.querySelectorAll('[data-reset-url]').forEach((pemicu) => pemicu.addEventListener('click', () => {
+                form.action = pemicu.dataset.resetUrl;
+                document.getElementById('dialog-reset-nama').textContent = pemicu.dataset.resetNama;
+                isian.value = '';
+                tombol.disabled = true;
+                dialog.showModal();
+                isian.focus();
+            }));
+            isian.addEventListener('input', () => { tombol.disabled = isian.value !== 'HAPUS'; });
+            dialog.querySelector('[data-tutup-dialog]').addEventListener('click', () => dialog.close());
         })();
     </script>
 
@@ -255,7 +326,7 @@
     <dialog id="dialog-impor-alat" class="app-dialog siswa-dialog" aria-labelledby="dialog-impor-alat-judul">
         <form method="POST" action="{{ route('skoring.impor') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
-            @foreach (['jenis', 'sekolah', 'kelas'] as $nama)
+            @foreach (['sekolah', 'kelas', 'projek'] as $nama)
                 @if (request($nama))
                     <input type="hidden" name="{{ $nama }}" value="{{ request($nama) }}">
                 @endif
@@ -309,7 +380,33 @@
         </div>
     </dialog>
 
+    {{-- Pop-up EPPS: fragmen EPPS dimuat dari server (sama seperti pop-up CFIT). --}}
+    <dialog id="dialog-epps" class="app-dialog siswa-dialog" style="width: min(1100px, 95vw);" aria-labelledby="dialog-epps-judul">
+        <div class="mb-4 flex items-center justify-between gap-3 border-b pb-3">
+            <h2 id="dialog-epps-judul" class="m-0 text-base font-semibold">Skoring Tes EPPS (Edwards Personal Preference Schedule)</h2>
+            <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+        </div>
+        <div id="dialog-epps-isi">
+            <p class="app-muted text-sm">Memuat…</p>
+        </div>
+    </dialog>
+
+    @if ($tampilPapi)
+    {{-- Pop-up PAPI Kostick: fragmen PAPI dimuat dari server (sama seperti pop-up EPPS). --}}
+    <dialog id="dialog-papi" class="app-dialog siswa-dialog" style="width: min(1100px, 95vw);" aria-labelledby="dialog-papi-judul">
+        <div class="mb-4 flex items-center justify-between gap-3 border-b pb-3">
+            <h2 id="dialog-papi-judul" class="m-0 text-base font-semibold">Skoring Tes PAPI Kostick</h2>
+            <button type="button" class="app-aksi-btn" aria-label="Tutup" data-tutup-dialog>&times;</button>
+        </div>
+        <div id="dialog-papi-isi">
+            <p class="app-muted text-sm">Memuat…</p>
+        </div>
+    </dialog>
+    @endif
+
     <script src="{{ asset('js/cfit.js') }}"></script>
+    <script src="{{ asset('js/epps.js') }}"></script>
+    <script src="{{ asset('js/papi.js') }}"></script>
     <script>
         (function () {
             const dialogImpor = document.getElementById('dialog-impor-alat');
@@ -361,6 +458,70 @@
             dialogCfit.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
                 tombol.addEventListener('click', () => dialogCfit.close());
             });
+
+            // EPPS: fragmen EPPS dimuat dari server, lalu dipasang ke dalam dialog dan diaktifkan.
+            const dialogEpps = document.getElementById('dialog-epps');
+            const isiEpps = document.getElementById('dialog-epps-isi');
+            document.querySelectorAll('[data-buka-epps]').forEach((tombol) => {
+                tombol.addEventListener('click', async () => {
+                    isiEpps.innerHTML = '<p class="app-muted text-sm">Memuat…</p>';
+                    dialogEpps.showModal();
+                    try {
+                        const respons = await fetch(tombol.dataset.bukaEpps, {
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' },
+                        });
+                        if (!respons.ok) {
+                            throw new Error(`Status ${respons.status}`);
+                        }
+                        isiEpps.innerHTML = await respons.text();
+                        window.eppsInit(isiEpps.querySelector('[data-epps]'));
+                    } catch (galat) {
+                        isiEpps.innerHTML = '<div class="siswa-alert siswa-alert-galat">Pop-up EPPS tidak bisa dimuat. Muat ulang halaman lalu coba lagi.</div>';
+                    }
+                });
+            });
+            dialogEpps.addEventListener('click', (event) => {
+                if (event.target === dialogEpps) {
+                    dialogEpps.close();
+                }
+            });
+            dialogEpps.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', () => dialogEpps.close());
+            });
+
+            // PAPI: fragmen PAPI dimuat dari server, lalu dipasang ke dalam dialog dan diaktifkan.
+            @if ($tampilPapi)
+            const dialogPapi = document.getElementById('dialog-papi');
+            const isiPapi = document.getElementById('dialog-papi-isi');
+            document.querySelectorAll('[data-buka-papi]').forEach((tombol) => {
+                tombol.addEventListener('click', async () => {
+                    isiPapi.innerHTML = '<p class="app-muted text-sm">Memuat…</p>';
+                    dialogPapi.showModal();
+                    try {
+                        const respons = await fetch(tombol.dataset.bukaPapi, {
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' },
+                        });
+                        if (!respons.ok) {
+                            throw new Error(`Status ${respons.status}`);
+                        }
+                        isiPapi.innerHTML = await respons.text();
+                        window.papiInit(isiPapi.querySelector('[data-papi]'));
+                    } catch (galat) {
+                        isiPapi.innerHTML = '<div class="siswa-alert siswa-alert-galat">Pop-up PAPI Kostick tidak bisa dimuat. Muat ulang halaman lalu coba lagi.</div>';
+                    }
+                });
+            });
+            dialogPapi.addEventListener('click', (event) => {
+                if (event.target === dialogPapi) {
+                    dialogPapi.close();
+                }
+            });
+            dialogPapi.querySelectorAll('[data-tutup-dialog]').forEach((tombol) => {
+                tombol.addEventListener('click', () => dialogPapi.close());
+            });
+            @endif
 
             // Galat impor dibuka lagi di pop-up supaya pesannya terlihat.
             @if ($errors->any())

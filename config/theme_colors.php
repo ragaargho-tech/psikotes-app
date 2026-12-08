@@ -2,32 +2,36 @@
 
 /*
 |--------------------------------------------------------------------------
-| Pilihan warna yang bisa diatur tiap pengguna
+| Palet warna yang dipilih tiap pengguna
 |--------------------------------------------------------------------------
 |
-| Kunci disimpan di kolom users.warna_aksen dan users.warna_sidebar.
-| Nilai kosong (null) berarti memakai warna bawaan.
+| Kunci palet disimpan di kolom users.palet. Nilai kosong (null) memakai palet bawaan.
+| Tiap palet mengatur warna aksen (tombol, tautan aktif, grafik) untuk mode terang dan gelap,
+| serta warna sidebar.
 |
 */
 
 return [
-    'default_accent' => '#556ee6',
-    'default_sidebar' => '#2a3042',
+    'default_palet' => 'hijau',
 
-    'accent' => [
-        'indigo' => ['label' => 'Indigo', 'hex' => '#556ee6'],
-        'biru' => ['label' => 'Biru', 'hex' => '#2563eb'],
-        'hijau' => ['label' => 'Hijau', 'hex' => '#10b981'],
-        'oranye' => ['label' => 'Oranye', 'hex' => '#f97316'],
-        'merah' => ['label' => 'Merah', 'hex' => '#ef4444'],
-        'ungu' => ['label' => 'Ungu', 'hex' => '#8b5cf6'],
-    ],
-
-    'sidebar' => [
-        'navy' => ['label' => 'Navy', 'hex' => '#2a3042'],
-        'gelap' => ['label' => 'Gelap', 'hex' => '#1a1e2b'],
-        'slate' => ['label' => 'Slate', 'hex' => '#334155'],
-        'hijau-tua' => ['label' => 'Hijau tua', 'hex' => '#14532d'],
-        'ungu-tua' => ['label' => 'Ungu tua', 'hex' => '#3b1d5c'],
+    'palet' => [
+        'hijau' => [
+            'label' => 'Hijau',
+            'aksen' => '#17625a',
+            'aksen_gelap' => '#3fa396',
+            'sidebar' => '#173b36',
+        ],
+        'biru' => [
+            'label' => 'Biru Skote',
+            'aksen' => '#556ee6',
+            'aksen_gelap' => '#7f90f0',
+            'sidebar' => '#2a3042',
+        ],
+        'magenta' => [
+            'label' => 'Magenta',
+            'aksen' => '#a3246f',
+            'aksen_gelap' => '#d14a9a',
+            'sidebar' => '#3a1030',
+        ],
     ],
 ];

@@ -6,9 +6,14 @@ use App\Models\AuditLog;
 use App\Models\CfitKunci;
 use App\Models\CfitScale;
 use App\Models\NormCfit;
+use App\Http\Requests\SimpanKamusPapiRequest;
+use App\Models\PapiJawaban;
+use App\Models\PapiKamus;
 use App\Services\Psikotes\CfitScoringService;
+use App\Support\PapiKamus as AturanKamus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -34,6 +39,13 @@ class NormaController extends Controller
 
     public function show(Request $request, string $kode): View
     {
+        if ($kode === 'papi') {
+            return view('pengaturan.norma.papi', [
+                'norma' => config('norma.papi'),
+                'kamus' => $this->kamusPapi(),
+            ]);
+        }
+
         abort_unless(array_key_exists($kode, config('norma')) && $kode === 'cfit', 404);
 
         $rincian = $this->skalaCfit()->map(fn (CfitScale $s) => [
@@ -193,18 +205,129 @@ class NormaController extends Controller
         return $dari.' – '.intdiv($bulanMax, 12).';'.($bulanMax % 12);
     }
 
-    /** @return array{skala: list<string>, kelompok: int, baris: int, sumber: string} */
+    /**
+     * Kamus PAPI dari tabel papi_kamus, per kode: baris (untuk diubah), kode yang belum punya baris, dan angka yang belum tercakup.
+     *
+     * @return array{kode: array<string, array{ada: bool, belumTercakup: list<int>, baris: \Illuminate\Support\Collection<int, PapiKamus>}>}
+     */
+    private function kamusPapi(): array
+    {
+        $perKode = PapiKamus::query()->orderBy('urutan')->get()->groupBy('kode');
+        $kode = [];
+
+        foreach (PapiJawaban::KODE as $huruf) {
+            $baris = $perKode->get($huruf, collect())->values();
+            $kode[$huruf] = ['baris' => $baris] + AturanKamus::rincian($baris);
+        }
+
+        return ['kode' => $kode];
+    }
+
+    /**
+     * Simpan kamus PAPI: perubahan Simbol dan Nilai baris yang ada, serta baris baru untuk kode yang belum punya kamus.
+     * Hanya yang berubah ditulis, dan semuanya tercatat di log audit dalam satu transaksi.
+     */
+    public function simpanKamusPapi(SimpanKamusPapiRequest $request): RedirectResponse
+    {
+        $masukan = $request->validated()['kamus'];
+        $baris = PapiKamus::query()->whereIn('id', array_keys($masukan))->get()->keyBy('id');
+
+        $lama = [];
+        $baru = [];
+        foreach ($masukan as $id => $isi) {
+            $b = $baris[$id];
+            $simbolBaru = trim((string) $isi['simbol']);
+            $nilaiBaru = (int) $isi['nilai'];
+
+            if ($b->simbol !== $simbolBaru || (int) $b->nilai !== $nilaiBaru) {
+                $lama[$id] = ['kode' => $b->kode, 'simbol' => $b->simbol, 'nilai' => (int) $b->nilai];
+                $baru[$id] = ['kode' => $b->kode, 'simbol' => $simbolBaru, 'nilai' => $nilaiBaru];
+            }
+        }
+
+        // Baris baru: hanya kode yang simbolnya diisi. Kode yang sudah ada kamusnya tidak menerima baris baru di sini.
+        $tambah = [];
+        foreach (SimpanKamusPapiRequest::barisBaruTerisi((array) $request->input('kamus_baru', [])) as $item) {
+            $tambah[] = ['kode' => $item['kode'], 'simbol' => $item['simbol'], 'nilai' => $item['nilai']];
+        }
+
+        if ($baru === [] && $tambah === []) {
+            return redirect()->route('pengaturan.norma.show', 'papi')->with('status', 'kamus-tidak-berubah');
+        }
+
+        DB::transaction(function () use ($baru, $baris, $request, $lama, $tambah, &$hasilTambah) {
+            foreach ($baru as $id => $data) {
+                $baris[$id]->update(['simbol' => $data['simbol'], 'nilai' => $data['nilai']]);
+            }
+
+            $urutan = (int) PapiKamus::query()->max('urutan');
+            $hasilTambah = [];
+            foreach ($tambah as $data) {
+                $urutan++;
+                $dibuat = PapiKamus::create([
+                    'kode' => $data['kode'],
+                    'simbol' => $data['simbol'],
+                    'nilai' => $data['nilai'],
+                    'urutan' => $urutan,
+                    'catatan' => null,
+                ]);
+                $hasilTambah[$dibuat->id] = ['kode' => $data['kode'], 'simbol' => $data['simbol'], 'nilai' => $data['nilai']];
+            }
+
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'aksi' => 'ubah_norma_papi',
+                'tabel' => 'papi_kamus',
+                'record_id' => null,
+                'data_lama' => $lama,
+                'data_baru' => $baru + $hasilTambah,
+            ]);
+        });
+
+        return redirect()->route('pengaturan.norma.show', 'papi')
+            ->with('status', 'kamus-tersimpan')
+            ->with('diubah', count($baru) + count($tambah));
+    }
+
+    /** @return array{skala: list<string>, kelompok: int, baris: int, sumber: string, ringkas: list<string>} */
     private function ringkasan(string $kode): array
     {
         return match ($kode) {
-            'cfit' => [
-                'skala' => $this->skalaCfit()->map(fn (CfitScale $s) => $s->label)->values()->all(),
-                'kelompok' => NormCfit::query()->distinct()->count('kelompok'),
-                'baris' => NormCfit::count(),
-                'sumber' => $this->sumberCfit(),
-            ],
-            default => ['skala' => [], 'kelompok' => 0, 'baris' => 0, 'sumber' => 'belum dimuat'],
+            'cfit' => $this->ringkasanCfit(),
+            'papi' => $this->ringkasanPapi(),
+            default => ['skala' => [], 'kelompok' => 0, 'baris' => 0, 'sumber' => 'belum dimuat', 'ringkas' => []],
         };
+    }
+
+    /** @return array{skala: list<string>, kelompok: int, baris: int, sumber: string, ringkas: list<string>} */
+    private function ringkasanCfit(): array
+    {
+        $skala = $this->skalaCfit()->map(fn (CfitScale $s) => $s->label)->values()->all();
+        $kelompok = NormCfit::query()->distinct()->count('kelompok');
+        $baris = NormCfit::count();
+
+        return [
+            'skala' => $skala,
+            'kelompok' => $kelompok,
+            'baris' => $baris,
+            'sumber' => $this->sumberCfit(),
+            'ringkas' => [$kelompok.' kelompok usia', number_format($baris).' baris IQ'],
+        ];
+    }
+
+    /** @return array{skala: list<string>, kelompok: int, baris: int, sumber: string, ringkas: list<string>} */
+    private function ringkasanPapi(): array
+    {
+        $adaKode = PapiKamus::query()->distinct()->count('kode');
+        $baris = PapiKamus::query()->count();
+
+        return [
+            'skala' => [],
+            'kelompok' => 0,
+            'baris' => $baris,
+            'sumber' => $adaKode === count(PapiJawaban::KODE) ? 'resmi' : 'sementara',
+            'ringkas' => [$adaKode.' dari '.count(PapiJawaban::KODE).' kode', number_format($baris).' baris kamus'],
+        ];
     }
 
     /** @return \Illuminate\Support\Collection<int, CfitScale> */

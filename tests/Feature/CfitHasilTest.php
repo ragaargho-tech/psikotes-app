@@ -24,7 +24,7 @@ class CfitHasilTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('operator');
 
-        $sekolah = School::create(['nama' => 'SMK Hasil', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMK Hasil']);
         // Usia saat tes 16 tahun 7 bulan (199 bulan): kolom kelompok 16;0 (indeks 4).
         $siswa = Student::create([
             'school_id' => $sekolah->id, 'nama' => 'Siswa Hasil', 'jenis_kelamin' => 'L', 'tanggal_lahir' => '2010-05-01',

@@ -32,7 +32,7 @@ class CfitPopupTest extends TestCase
         $this->operator = User::factory()->create();
         $this->operator->assignRole('operator');
 
-        $sekolah = School::create(['nama' => 'SMA Popup', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Popup']);
         $siswa = Student::create([
             'school_id' => $sekolah->id,
             'nisn' => '1234567890',
@@ -59,8 +59,9 @@ class CfitPopupTest extends TestCase
         $this->assertStringContainsString('1234567890', $html);
         $this->assertStringContainsString('Tanggal tes', $html);
         $this->assertStringContainsString('3 Desember 2026', $html);
-        $this->assertStringContainsString('data-mode="pilihan"', $html);
-        $this->assertStringContainsString('data-mode="hasil"', $html);
+        $this->assertStringContainsString('data-mode-pilih', $html);
+        $this->assertStringContainsString('value="pilihan"', $html);
+        $this->assertStringContainsString('value="hasil"', $html);
         $this->assertStringContainsString('id="form-hasil"', $html);
         $this->assertStringNotContainsString('<html', $html);
     }
@@ -124,11 +125,13 @@ class CfitPopupTest extends TestCase
     {
         // Daftar hanya menampilkan peserta bila ada filter; tombol membawa filter itu ke pop-up.
         $sekolah = $this->peserta->student->school_id;
+        $proyek = \App\Models\Project::create(['school_id' => $sekolah, 'nama' => 'Proyek CFIT', 'alat_tes' => ['cfit']]);
+        $this->peserta->student->update(['project_id' => $proyek->id]);
         $this->actingAs($this->operator)
             ->withSession(['status' => 'cfit-hasil-tersimpan'])
-            ->get(route('skoring.index', ['sekolah' => $sekolah]))
+            ->get(route('skoring.index', ['sekolah' => $sekolah, 'projek' => $proyek->id]))
             ->assertOk()
-            ->assertSee('data-buka-cfit="'.route('skoring.cfit.panel', [$this->peserta, 'sekolah' => $sekolah]).'"', false)
+            ->assertSee('data-buka-cfit="'.htmlspecialchars(route('skoring.cfit.panel', [$this->peserta, 'sekolah' => $sekolah, 'projek' => $proyek->id]), ENT_QUOTES).'"', false)
             ->assertSee('id="dialog-cfit"', false)
             ->assertSee('Hasil CFIT berhasil disimpan.');
     }

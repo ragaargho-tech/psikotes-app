@@ -6,6 +6,7 @@ use App\Http\Requests\SimpanCfitJawabanRequest;
 use App\Models\AuditLog;
 use App\Models\CfitJawaban;
 use App\Models\CfitKunci;
+use App\Models\CfitResult;
 use App\Models\TestParticipant;
 use App\Services\Psikotes\CfitScoringService;
 use App\Services\Psikotes\HasilInputService;
@@ -23,15 +24,18 @@ use Illuminate\View\View;
  */
 class SkoringCfitController extends Controller
 {
+    /** Awalan kunci session untuk mode terakhir per peserta. */
+    private const KUNCI_MODE = 'cfit_mode_terakhir.';
+
     /** Batas awal kelompok usia (bulan) pada Tabel B Skala 3, sesuai urutan kolom: 13;0, 13;5, 14;0, 15;0, 16;0, 17;0. */
     private const AWAL_KELOMPOK_USIA = [156, 161, 168, 180, 192, 204];
 
     public function __construct(private CfitScoringService $cfit, private HasilInputService $hasil) {}
 
-    /** Filter daftar skor (jenis, institusi, kelas) yang dibawa bolak-balik antara daftar dan laman ini. */
+    /** Filter daftar skor (institusi, kelas) yang dibawa bolak-balik antara daftar dan laman ini. */
     private function filterDaftar(Request $request): array
     {
-        return $request->only(['jenis', 'sekolah', 'kelas']);
+        return $request->only(['sekolah', 'kelas', 'projek']);
     }
 
     public function edit(Request $request, TestParticipant $participant): View
@@ -92,6 +96,8 @@ class SkoringCfitController extends Controller
             'jumlahButir' => $jumlahButir,
             'usia' => $usiaBulan !== null ? $this->cfit->formatUsia($usiaBulan) : null,
             'sumber' => $participant->cfitJawaban?->sumber ?? 'manual',
+            // Mode yang terakhir disimpan untuk peserta ini (pilihan atau hasil), dipilih awal di dropdown.
+            'modeAwal' => session(self::KUNCI_MODE.$participant->id),
             'hitung' => $this->dataHitung($daftarJenis, $usiaBulan),
             'hasilManual' => [
                 'subtes' => [
@@ -201,6 +207,8 @@ class SkoringCfitController extends Controller
 
         $hasilCfit = $this->simpanSkorSubtes($participant, $skala, $jawaban, $data['jenis_soal'], $batas);
 
+        $request->session()->put(self::KUNCI_MODE.$participant->id, 'pilihan');
+
         return $this->kembali($request, $participant, 'cfit-tersimpan', [
             'belum_diisi' => substr_count($jawaban, '.'),
             'hasil_cfit' => $hasilCfit,
@@ -224,8 +232,37 @@ class SkoringCfitController extends Controller
         $data = $request->validate($aturan);
 
         $this->hasil->simpanCfit($participant, ['skala' => $skala] + $data, true);
+        $request->session()->put(self::KUNCI_MODE.$participant->id, 'hasil');
 
         return $this->kembali($request, $participant, 'cfit-hasil-tersimpan');
+    }
+
+    /** Reset: hapus semua jawaban ABC dan hasil CFIT peserta, sehingga kedua mode kembali kosong dan bisa diisi lagi. */
+    public function reset(Request $request, TestParticipant $participant): RedirectResponse
+    {
+        Gate::authorize('isiHasil', $participant);
+
+        $jawaban = CfitJawaban::where('test_participant_id', $participant->id)->first();
+        $hasil = CfitResult::where('test_participant_id', $participant->id)->first();
+
+        if ($jawaban) {
+            $jawaban->delete();
+        }
+        if ($hasil) {
+            $hasil->delete();
+        }
+        $request->session()->forget(self::KUNCI_MODE.$participant->id);
+
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'aksi' => 'reset_cfit',
+            'tabel' => 'cfit_jawaban',
+            'record_id' => $jawaban?->id,
+            'data_lama' => null,
+            'data_baru' => null,
+        ]);
+
+        return $this->kembali($request, $participant, 'cfit-direset');
     }
 
     /** Redirect setelah simpan: ke daftar skor bila dari pop-up (dari=daftar), selain itu kembali ke laman CFIT. */

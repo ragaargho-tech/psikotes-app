@@ -33,34 +33,46 @@ class RoleAccessTest extends TestCase
         $this->get('/telaah')->assertRedirect('/login');
     }
 
-    public function test_pengguna_bisa_menyimpan_warna_aksen_dan_sidebar(): void
+    public function test_pengguna_bisa_memilih_palet_warna(): void
     {
         $user = $this->userWithRole('operator');
 
         $this->actingAs($user)
-            ->patch('/pengaturan/warna', ['warna_aksen' => 'hijau', 'warna_sidebar' => 'slate'])
-            ->assertRedirect('/pengaturan/warna');
+            ->patch('/pengaturan/warna', ['palet' => 'magenta'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'warna-tersimpan');
 
         $user->refresh();
-        $this->assertSame('hijau', $user->warna_aksen);
-        $this->assertSame('slate', $user->warna_sidebar);
-        $this->assertSame('#10b981', $user->accentColor());
+        $this->assertSame('magenta', $user->palet);
+        $this->assertSame('#a3246f', $user->accentColor());
+        $this->assertSame('#3a1030', $user->sidebarColor());
 
         $this->actingAs($user)
             ->get('/pengaturan/warna')
             ->assertOk()
-            ->assertSee('Warna aksen');
+            ->assertSee('Palet warna')
+            ->assertSee('data-area="PGN-1"', false);
 
         $this->actingAs($user)
             ->get('/dashboard')
-            ->assertSee('--primary: #10b981', false);
+            ->assertSee('--primary: #a3246f', false)
+            ->assertSee('--primary: #d14a9a', false)
+            ->assertSee('app-palet-lingkaran is-aktif', false);
     }
 
-    public function test_warna_yang_tidak_dikenal_ditolak(): void
+    public function test_palet_yang_tidak_dikenal_ditolak(): void
     {
         $this->actingAs($this->userWithRole('operator'))
-            ->patch('/pengaturan/warna', ['warna_aksen' => 'pink', 'warna_sidebar' => 'navy'])
-            ->assertSessionHasErrors('warna_aksen');
+            ->patch('/pengaturan/warna', ['palet' => 'pink'])
+            ->assertSessionHasErrors('palet');
+    }
+
+    public function test_pengguna_tanpa_palet_memakai_hijau(): void
+    {
+        $user = $this->userWithRole('operator');
+
+        $this->assertSame('#17625a', $user->accentColor());
+        $this->assertSame('#173b36', $user->sidebarColor());
     }
 
     public function test_operator_tidak_bisa_membuka_layar_telaah_asesor(): void

@@ -31,8 +31,9 @@
 
                 <div class="norma-kartu-bawah">
                     <span class="norma-status norma-status-{{ $status['kelas'] }}">{{ $status['label'] }}</span>
-                    <span>{{ $ringkasan['kelompok'] }} kelompok usia</span>
-                    <span>{{ number_format($ringkasan['baris']) }} baris IQ</span>
+                    @foreach ($ringkasan['ringkas'] as $teks)
+                        <span>{{ $teks }}</span>
+                    @endforeach
                 </div>
             </article>
         @endforeach

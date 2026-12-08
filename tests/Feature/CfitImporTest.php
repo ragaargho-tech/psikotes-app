@@ -32,7 +32,7 @@ class CfitImporTest extends TestCase
 
     private function pesertaDraf(string $nisn, string $nama, string $sekolahNama = 'SMK Impor'): TestParticipant
     {
-        $sekolah = School::firstOrCreate(['nama' => $sekolahNama], ['jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::firstOrCreate(['nama' => $sekolahNama], []);
         $siswa = Student::create([
             'school_id' => $sekolah->id, 'nama' => $nama, 'nisn' => $nisn, 'jenis_kelamin' => 'L', 'tanggal_lahir' => '2010-05-01',
         ]);

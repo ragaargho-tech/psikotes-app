@@ -46,9 +46,9 @@ class InstitusiController extends Controller
 
     public function store(SimpanInstitusiRequest $request): RedirectResponse
     {
-        $institusi = School::create(array_merge(['jenis' => School::JENIS_SEKOLAH], array_filter($request->validated(), fn ($v) => $v !== null)));
+        $institusi = School::create(array_filter($request->validated(), fn ($v) => $v !== null));
 
-        $this->catat($request, 'tambah_institusi', $institusi, null, $institusi->only(['nama', 'alamat', 'jenis']));
+        $this->catat($request, 'tambah_institusi', $institusi, null, $institusi->only(['nama', 'alamat']));
 
         return redirect()->route('institusi.index')->with('status', 'institusi-tersimpan');
     }
@@ -60,10 +60,10 @@ class InstitusiController extends Controller
         $lembar = $buku->getActiveSheet();
         $lembar->setTitle('Institusi');
         $lembar->fromArray([
-            ['Nama Institusi', 'Jenis', 'Alamat'],
-            ['Contoh Institusi', 'Sekolah', 'Jl. Contoh No. 1'],
+            ['Nama Institusi', 'Alamat'],
+            ['Contoh Institusi', 'Jl. Contoh No. 1'],
         ]);
-        foreach (range('A', 'C') as $kolom) {
+        foreach (range('A', 'B') as $kolom) {
             $lembar->getColumnDimension($kolom)->setAutoSize(true);
         }
 
@@ -94,10 +94,10 @@ class InstitusiController extends Controller
 
     public function update(SimpanInstitusiRequest $request, School $school): RedirectResponse
     {
-        $lama = $school->only(['nama', 'alamat', 'jenis']);
-        $school->update(array_merge(['jenis' => $school->jenis], array_filter($request->validated(), fn ($v) => $v !== null)));
+        $lama = $school->only(['nama', 'alamat']);
+        $school->update(array_filter($request->validated(), fn ($v) => $v !== null));
 
-        $this->catat($request, 'ubah_institusi', $school, $lama, $school->only(['nama', 'alamat', 'jenis']));
+        $this->catat($request, 'ubah_institusi', $school, $lama, $school->only(['nama', 'alamat']));
 
         return redirect()->route('institusi.index')->with('status', 'institusi-diubah');
     }

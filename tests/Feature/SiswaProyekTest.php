@@ -59,7 +59,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_impor_mengisi_projek_yang_sudah_ada_di_institusi(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Proyek', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Proyek']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Seleksi 2027', 'alat_tes' => ['cfit']]);
 
         $berkas = $this->berkasExcel([
@@ -78,7 +78,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_impor_melewati_baris_dengan_projek_yang_tidak_ada(): void
     {
-        School::create(['nama' => 'SMA Tanpa Projek', 'jenis' => School::JENIS_SEKOLAH]);
+        School::create(['nama' => 'SMA Tanpa Projek']);
 
         $berkas = $this->berkasExcel([
             ['Nama', 'NISN', 'Institusi', 'Kelas', 'JK', 'Tanggal Lahir', 'Proyek'],
@@ -95,7 +95,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_daftar_siswa_menampilkan_projek_dan_alat_tes_berwarna(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Daftar', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Daftar']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Projek Daftar', 'alat_tes' => ['cfit', 'kraepelin']]);
         Student::create(['school_id' => $sekolah->id, 'project_id' => $projek->id, 'nama' => 'Siswa Daftar', 'jenis_kelamin' => 'L']);
 
@@ -109,7 +109,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_filter_projek_hanya_menampilkan_siswa_di_projek_itu(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Filter', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Filter']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Projek Pilihan', 'alat_tes' => ['ist']]);
         Student::create(['school_id' => $sekolah->id, 'project_id' => $projek->id, 'nama' => 'Di Projek', 'jenis_kelamin' => 'L']);
         Student::create(['school_id' => $sekolah->id, 'nama' => 'Luar Projek', 'jenis_kelamin' => 'P']);
@@ -123,7 +123,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_set_proyek_dari_psr_2_memasukkan_siswa_yang_dicentang(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Set', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Set']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Projek Set', 'alat_tes' => ['epps']]);
         $a = Student::create(['school_id' => $sekolah->id, 'nama' => 'Siswa A', 'jenis_kelamin' => 'L']);
         $b = Student::create(['school_id' => $sekolah->id, 'nama' => 'Siswa B', 'jenis_kelamin' => 'P']);
@@ -139,8 +139,8 @@ class SiswaProyekTest extends TestCase
 
     public function test_set_proyek_menolak_siswa_dari_institusi_lain(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Satu', 'jenis' => School::JENIS_SEKOLAH]);
-        $lain = School::create(['nama' => 'SMA Dua', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Satu']);
+        $lain = School::create(['nama' => 'SMA Dua']);
         $projek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Projek Satu', 'alat_tes' => ['ist']]);
         $siswaLain = Student::create(['school_id' => $lain->id, 'nama' => 'Siswa Lain', 'jenis_kelamin' => 'L']);
 
@@ -153,7 +153,7 @@ class SiswaProyekTest extends TestCase
 
     public function test_halaman_siswa_punya_tombol_set_proyek_dan_id_baris(): void
     {
-        $sekolah = School::create(['nama' => 'SMA Tombol', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Tombol']);
         $siswa = Student::create(['school_id' => $sekolah->id, 'nama' => 'Siswa Tombol', 'jenis_kelamin' => 'L']);
 
         $this->actingAs($this->operator())->get(route('peserta.index'))

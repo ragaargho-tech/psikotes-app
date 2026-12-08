@@ -14,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as TanggalExcel;
 
 /**
  * Impor data siswa dari berkas Excel/CSV. Kolom yang dibaca: Nama, NISN, Institusi, Kelas, JK, Tanggal Lahir.
- * Nama, Institusi, dan JK wajib. Institusi yang belum ada dibuat otomatis (jenis Sekolah); kelas yang belum ada dibuat di institusi itu.
+ * Nama, Institusi, dan JK wajib. Institusi yang belum ada dibuat otomatis; kelas yang belum ada dibuat di institusi itu.
  * Baris yang tidak valid dilewati dan dilaporkan dengan nomor barisnya; baris lain tetap diimpor.
  */
 class ImporSiswaService
@@ -151,7 +151,7 @@ class ImporSiswaService
         $institusi = $this->cariInstitusi($namaInstitusi);
         $institusiSudahAda = $institusi !== null;
         if (! $institusiSudahAda) {
-            $institusi = School::create(['nama' => $namaInstitusi, 'jenis' => School::JENIS_SEKOLAH]);
+            $institusi = School::create(['nama' => $namaInstitusi]);
             $hasil['institusi_baru']++;
         }
 

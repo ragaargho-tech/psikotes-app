@@ -36,7 +36,7 @@ class TestParticipant extends Model
 
     /**
      * Aturan per alat tes. CFIT lengkap bila keempat subtes terisi; EPPS lengkap bila kategori semua variabel terisi;
-     * Kraepelin lengkap bila catatan terisi. IST dan PAPI Kostick belum punya data di aplikasi, jadi selalu belum diisi.
+     * Kraepelin lengkap bila catatan terisi, PAPI Kostick lengkap bila 20 butir terisi. IST belum punya data di aplikasi, jadi selalu belum diisi.
      * Relasi harus sudah dimuat (eager load) agar tidak memicu kueri per baris.
      */
     public function statusAlatTes(string $kode, int $jumlahVariabelEpps): string
@@ -45,8 +45,21 @@ class TestParticipant extends Model
             'cfit' => $this->statusCfit(),
             'epps' => $this->statusEpps($jumlahVariabelEpps),
             'kraepelin' => filled($this->kraepelin_catatan) ? self::ALAT_LENGKAP : self::ALAT_BELUM,
+            'papi_kostick' => $this->statusPapi(),
             default => self::ALAT_BELUM,
         };
+    }
+
+    private function statusPapi(): string
+    {
+        $jawaban = $this->papiJawaban?->jawaban ?? '';
+        $terisi = preg_match_all('/[0-9]/', $jawaban);
+
+        if ($terisi === PapiJawaban::JUMLAH) {
+            return self::ALAT_LENGKAP;
+        }
+
+        return $terisi > 0 ? self::ALAT_SEBAGIAN : self::ALAT_BELUM;
     }
 
     private function statusCfit(): string
@@ -81,6 +94,7 @@ class TestParticipant extends Model
             || $this->eppsResult()->exists()
             || $this->eppsJawaban()->exists()
             || $this->cfitJawaban()->exists()
+            || $this->papiJawaban()->exists()
             || $this->learningStyleResult()->exists()
             || $this->interestResult()->exists()
             || $this->aspectScores()->exists()
@@ -100,6 +114,11 @@ class TestParticipant extends Model
     public function cfitResult(): HasOne
     {
         return $this->hasOne(CfitResult::class);
+    }
+
+    public function papiJawaban(): HasOne
+    {
+        return $this->hasOne(PapiJawaban::class);
     }
 
     public function eppsResult(): HasOne

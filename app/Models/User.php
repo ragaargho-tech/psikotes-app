@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'warna_aksen', 'warna_sidebar'])]
+#[Fillable(['name', 'email', 'password', 'palet'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -46,7 +46,7 @@ class User extends Authenticatable
      */
     public function accentColor(): string
     {
-        return config("theme_colors.accent.{$this->warna_aksen}.hex", config('theme_colors.default_accent'));
+        return $this->paletAktif()['aksen'];
     }
 
     /**
@@ -54,7 +54,29 @@ class User extends Authenticatable
      */
     public function sidebarColor(): string
     {
-        return config("theme_colors.sidebar.{$this->warna_sidebar}.hex", config('theme_colors.default_sidebar'));
+        return $this->paletAktif()['sidebar'];
+    }
+
+    /**
+     * Warna aksen untuk mode gelap. Ikut palet pengguna.
+     */
+    public function accentColorGelap(): string
+    {
+        return $this->paletAktif()['aksen_gelap'];
+    }
+
+    /**
+     * Palet pengguna (aksen, aksen gelap, sidebar). Memakai palet bawaan bila belum dipilih atau tidak dikenal.
+     *
+     * @return array{aksen: string, aksen_gelap: string, sidebar: string}
+     */
+    public function paletAktif(): array
+    {
+        $kunci = array_key_exists($this->palet ?? '', config('theme_colors.palet', []))
+            ? $this->palet
+            : config('theme_colors.default_palet');
+
+        return config("theme_colors.palet.{$kunci}");
     }
 
     /**

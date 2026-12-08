@@ -129,7 +129,7 @@ class InstitusiDanSiswaTest extends TestCase
             ->assertSessionHas('status', 'institusi-diubah');
 
         $this->assertSame('SMA Baru', $sekolah->fresh()->nama);
-        $this->assertSame(['nama' => 'SMA Lama', 'alamat' => 'Batu', 'jenis' => 'sekolah'], AuditLog::where('aksi', 'ubah_institusi')->latest('id')->first()->data_lama);
+        $this->assertSame(['nama' => 'SMA Lama', 'alamat' => 'Batu'], AuditLog::where('aksi', 'ubah_institusi')->latest('id')->first()->data_lama);
     }
 
     public function test_hapus_institusi_kosong_ikut_menghapus_kelasnya(): void

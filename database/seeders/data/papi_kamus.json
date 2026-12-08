@@ -1,0 +1,654 @@
+{
+ "sumber": "Tabulasi Psikotes Calon Dosen - papi.xlsx (sheet kamus-papi)",
+ "kode": {
+  "Z": {
+   "rentang": [
+    {
+     "simbol": "0-2",
+     "angka": [
+      0,
+      1,
+      2
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "3",
+     "angka": [
+      3
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "4",
+     "angka": [
+      4
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "5-7",
+     "angka": [
+      5,
+      6,
+      7
+     ],
+     "nilai": 5
+    },
+    {
+     "simbol": "8",
+     "angka": [
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    }
+   ],
+   "catatan": []
+  },
+  "E": {
+   "rentang": [
+    {
+     "simbol": "0",
+     "angka": [
+      0
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "7-8",
+     "angka": [
+      7,
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "1-2",
+     "angka": [
+      1,
+      2
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "3-6",
+     "angka": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "K": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "2/8",
+     "angka": [
+      2,
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "3/7",
+     "angka": [
+      3,
+      7
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-6",
+     "angka": [
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "C": {
+   "rentang": [
+    {
+     "simbol": "0-2",
+     "angka": [
+      0,
+      1,
+      2
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "3/8",
+     "angka": [
+      3,
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "7",
+     "angka": [
+      7
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-6",
+     "angka": [
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "D": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "8",
+     "angka": [
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-7",
+     "angka": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "R": {
+   "rentang": [
+    {
+     "simbol": "0",
+     "angka": [
+      0
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "1",
+     "angka": [
+      1
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "2/3/8",
+     "angka": [
+      2,
+      3,
+      8
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-7",
+     "angka": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "N": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "8-10",
+     "angka": [
+      8,
+      9,
+      10
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "4-5",
+     "angka": [
+      4,
+      5
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "6-7",
+     "angka": [
+      6,
+      7
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "G": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "8",
+     "angka": [
+      8
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-7",
+     "angka": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "A": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "4/10",
+     "angka": [
+      4,
+      10
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "9",
+     "angka": [
+      9
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "5-8",
+     "angka": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "X": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "8-10",
+     "angka": [
+      8,
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "6-7",
+     "angka": [
+      6,
+      7
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-5",
+     "angka": [
+      4,
+      5
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "S": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2/3/10",
+     "angka": [
+      2,
+      3,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "4",
+     "angka": [
+      4
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "8-9",
+     "angka": [
+      8,
+      9
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "5-7",
+     "angka": [
+      5,
+      6,
+      7
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "B": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2/10",
+     "angka": [
+      2,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "3/9",
+     "angka": [
+      3,
+      9
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "7/8",
+     "angka": [
+      7,
+      8
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-6",
+     "angka": [
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "O": {
+   "rentang": [
+    {
+     "simbol": "0-2",
+     "angka": [
+      0,
+      1,
+      2
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "9-10",
+     "angka": [
+      9,
+      10
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "3/8",
+     "angka": [
+      3,
+      8
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "7",
+     "angka": [
+      7
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-6",
+     "angka": [
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  },
+  "F": {
+   "rentang": [
+    {
+     "simbol": "0-1",
+     "angka": [
+      0,
+      1
+     ],
+     "nilai": 1
+    },
+    {
+     "simbol": "2-3",
+     "angka": [
+      2,
+      3
+     ],
+     "nilai": 2
+    },
+    {
+     "simbol": "8/10",
+     "angka": [
+      8,
+      10
+     ],
+     "nilai": 3
+    },
+    {
+     "simbol": "7",
+     "angka": [
+      7
+     ],
+     "nilai": 4
+    },
+    {
+     "simbol": "4-6",
+     "angka": [
+      4,
+      5,
+      6
+     ],
+     "nilai": 5
+    }
+   ],
+   "catatan": []
+  }
+ }
+}

@@ -38,7 +38,7 @@ class CfitSimpanSkorTest extends TestCase
 
     private function peserta(): TestParticipant
     {
-        $sekolah = School::create(['nama' => 'SMA CFIT', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA CFIT']);
         $siswa = Student::create([
             'school_id' => $sekolah->id,
             'nama' => 'Siswa CFIT',

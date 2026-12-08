@@ -23,13 +23,25 @@ class SkoringEppsController extends Controller
         private EppsPenilaianService $penilaian,
     ) {}
 
-    /** Filter daftar skor (jenis, institusi, kelas) yang dibawa bolak-balik antara daftar dan laman ini. */
+    /** Filter daftar skor (institusi, kelas) yang dibawa bolak-balik antara daftar dan laman ini. */
     private function filterDaftar(Request $request): array
     {
-        return $request->only(['jenis', 'sekolah', 'kelas']);
+        return $request->only(['sekolah', 'kelas', 'projek']);
     }
 
     public function edit(Request $request, TestParticipant $participant): View
+    {
+        return view('skoring.epps', $this->datahalaman($request, $participant) + ['dariDaftar' => false]);
+    }
+
+    /** Fragmen EPPS untuk pop-up di daftar skor (tanpa kerangka laman). */
+    public function panel(Request $request, TestParticipant $participant): View
+    {
+        return view('skoring.partials.epps-isi', $this->datahalaman($request, $participant) + ['dariDaftar' => true]);
+    }
+
+    /** Data yang dipakai laman penuh dan pop-up: identitas, jawaban, kode norma, dan hasil bila sudah lengkap. */
+    private function datahalaman(Request $request, TestParticipant $participant): array
     {
         Gate::authorize('isiHasil', $participant);
 
@@ -49,7 +61,7 @@ class SkoringEppsController extends Controller
             ? $this->penilaian->hitung($jawaban, $kodeTersimpan)
             : null;
 
-        return view('skoring.epps', [
+        return [
             'participant' => $participant,
             'filter' => $this->filterDaftar($request),
             'jawaban' => $jawaban,
@@ -62,7 +74,7 @@ class SkoringEppsController extends Controller
             'usiaTeks' => $usiaBulan !== null ? $this->cfitScoring->formatUsia($usiaBulan) : null,
             'labelKode' => EppsCalculator::LABEL_KODE_NORMA,
             'batasUsia' => EppsCalculator::BATAS_USIA_MAHASISWA,
-        ]);
+        ];
     }
 
     public function update(SimpanEppsJawabanRequest $request, TestParticipant $participant): RedirectResponse
@@ -105,6 +117,13 @@ class SkoringEppsController extends Controller
             if ($jawaban[$nomor - 1] === '.') {
                 $kosong[] = $nomor;
             }
+        }
+
+        // Dari pop-up daftar skor: kembali ke daftar, dan jumlah butir kosong ditampilkan sebagai notifikasi.
+        if ($request->input('dari') === 'daftar') {
+            return redirect()->route('skoring.index', $filter)
+                ->with('status', 'epps-tersimpan')
+                ->with('belum_diisi', count($kosong));
         }
 
         return redirect()->route('skoring.epps', [$participant] + $filter)

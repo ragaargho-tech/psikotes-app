@@ -24,8 +24,8 @@
         .tanda-tangan { margin-top: 28px; margin-left: auto; width: 60%; text-align: left; line-height: 1.5; page-break-inside: avoid; }
         .tanda-tangan .ruang { height: 64px; }
         .bilah { max-width: 210mm; margin: 16px auto 0; display: flex; gap: 8px; justify-content: flex-end; font-family: system-ui, sans-serif; font-size: 14px; }
-        .bilah a, .bilah button { padding: 8px 14px; border: 1px solid #556ee6; border-radius: 4px; background: #556ee6; color: #fff; font: inherit; cursor: pointer; text-decoration: none; }
-        .bilah a.kedua { background: #fff; color: #556ee6; }
+        .bilah a, .bilah button { padding: 8px 14px; border: 1px solid #17625a; border-radius: 4px; background: #17625a; color: #fff; font: inherit; cursor: pointer; text-decoration: none; }
+        .bilah a.kedua { background: #fff; color: #17625a; }
         @media print {
             body { background: #fff; }
             .lembar { margin: 0; padding: 0; width: auto; min-height: 0; }

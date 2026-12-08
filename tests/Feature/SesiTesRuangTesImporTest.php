@@ -39,7 +39,7 @@ class SesiTesRuangTesImporTest extends TestCase
 
     private function sekolah(string $nama = 'SMA Dummy'): School
     {
-        return School::create(['nama' => $nama, 'jenis' => School::JENIS_SEKOLAH]);
+        return School::create(['nama' => $nama]);
     }
 
     private function siswa(School $sekolah, string $nama = 'Siswa Dummy', ?string $nisn = '0000000001'): Student
@@ -268,8 +268,11 @@ class SesiTesRuangTesImporTest extends TestCase
         $this->tanggalTes($op, $siswa, '2026-12-10');
         $this->centang($op, $siswa, '1', true);
 
+        $proyek = \App\Models\Project::create(['school_id' => $siswa->school_id, 'nama' => 'Proyek Sesi', 'alat_tes' => ['cfit']]);
+        $siswa->update(['project_id' => $proyek->id]);
+
         $this->actingAs($this->pengguna('skorer'))
-            ->get(route('skoring.index', ['jenis' => School::JENIS_SEKOLAH]))
+            ->get(route('skoring.index', ['sekolah' => $siswa->school_id, 'projek' => $proyek->id]))
             ->assertOk()
             ->assertSee($siswa->nama);
     }
@@ -417,7 +420,7 @@ class SesiTesRuangTesImporTest extends TestCase
             });
 
         $this->assertDatabaseHas('students', ['nama' => 'Siswa Asing']);
-        $this->assertDatabaseHas('schools', ['nama' => 'SMA Tidak Ada', 'jenis' => School::JENIS_SEKOLAH]);
+        $this->assertDatabaseHas('schools', ['nama' => 'SMA Tidak Ada']);
         $this->assertDatabaseMissing('students', ['nama' => 'Siswa Duplikat']);
         $this->assertDatabaseHas('students', ['nama' => 'Siswa Baru']);
     }
@@ -439,7 +442,7 @@ class SesiTesRuangTesImporTest extends TestCase
 
     public function test_impor_menolak_berkas_tanpa_kolom_wajib(): void
     {
-        School::create(['nama' => 'SMA Kolom', 'jenis' => School::JENIS_SEKOLAH]);
+        School::create(['nama' => 'SMA Kolom']);
 
         $berkas = $this->berkasExcel([
             ['Nama', 'Institusi'],

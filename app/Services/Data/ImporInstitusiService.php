@@ -8,8 +8,9 @@ use Maatwebsite\Excel\Concerns\ToArray;
 use Maatwebsite\Excel\Facades\Excel;
 
 /**
- * Impor institusi dari berkas Excel/CSV. Kolom yang dibaca: Nama Institusi (wajib), Jenis, Alamat.
- * Jenis kosong dianggap Sekolah. Institusi yang namanya sudah ada (tanpa membedakan huruf besar-kecil) dilewati.
+ * Impor institusi dari berkas Excel/CSV. Kolom yang dibaca: Nama Institusi (wajib) dan Alamat.
+ * Kolom lain di berkas (termasuk Jenis dari template lama) diabaikan.
+ * Institusi yang namanya sudah ada (tanpa membedakan huruf besar-kecil) dilewati.
  * Baris yang tidak valid dilewati dan dilaporkan dengan nomor barisnya; baris lain tetap diimpor.
  */
 class ImporInstitusiService
@@ -17,7 +18,6 @@ class ImporInstitusiService
     /** Kunci internal => alias judul kolom (huruf kecil, spasi tunggal). */
     private const KOLOM = [
         'nama' => ['nama institusi', 'nama', 'institusi', 'nama sekolah'],
-        'jenis' => ['jenis', 'jenis institusi'],
         'alamat' => ['alamat'],
     ];
 
@@ -25,7 +25,6 @@ class ImporInstitusiService
 
     private const LABEL_KOLOM = [
         'nama' => 'Nama Institusi',
-        'jenis' => 'Jenis',
         'alamat' => 'Alamat',
     ];
 
@@ -89,7 +88,6 @@ class ImporInstitusiService
     {
         $nama = $this->teks($isi, $peta, 'nama');
         $alamat = $this->teks($isi, $peta, 'alamat');
-        $jenisMentah = $this->teks($isi, $peta, 'jenis');
 
         if ($nama === '') {
             return 'nama institusi kosong.';
@@ -101,11 +99,6 @@ class ImporInstitusiService
             return 'alamat terlalu panjang (maksimal 255 karakter).';
         }
 
-        $jenis = $this->jenis($jenisMentah);
-        if ($jenis === null) {
-            return 'jenis harus Sekolah atau Perorangan.';
-        }
-
         if (School::whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])->exists()) {
             return "institusi \"{$nama}\" sudah ada (dilewati agar tidak ganda).";
         }
@@ -113,7 +106,6 @@ class ImporInstitusiService
         School::create([
             'nama' => $nama,
             'alamat' => $alamat !== '' ? $alamat : null,
-            'jenis' => $jenis,
         ]);
 
         return null;
@@ -160,15 +152,5 @@ class ImporInstitusiService
         }
 
         return trim((string) ($isi[$peta[$kunci]] ?? ''));
-    }
-
-    /** Jenis dari teks (label atau kode). Kosong berarti Sekolah; null bila tidak dikenali. */
-    private function jenis(string $teks): ?string
-    {
-        return match (mb_strtolower(trim($teks))) {
-            '', 'sekolah' => School::JENIS_SEKOLAH,
-            'perorangan' => School::JENIS_PERORANGAN,
-            default => null,
-        };
     }
 }

@@ -18,6 +18,30 @@ class NotifikasiCfit
             return ['jenis' => 'success', 'judul' => 'Impor berhasil', 'teks' => 'Jawaban CFIT berhasil diimpor dari template.', 'hasil' => ''];
         }
 
+        if ($status === 'epps-tersimpan') {
+            $butirKosong = (int) session('belum_diisi', 0);
+
+            return ['jenis' => 'warning', 'judul' => 'Tersimpan, belum lengkap', 'teks' => "Jawaban EPPS berhasil disimpan. Masih ada {$butirKosong} butir belum diisi.", 'hasil' => ''];
+        }
+
+        if ($status === 'papi-tersimpan') {
+            $butirKosong = (int) session('belum_diisi', 0);
+
+            return ['jenis' => 'warning', 'judul' => 'Tersimpan, belum lengkap', 'teks' => "Jawaban PAPI Kostick berhasil disimpan. Masih ada {$butirKosong} butir belum diisi.", 'hasil' => ''];
+        }
+
+        if ($status === 'papi-lengkap') {
+            return ['jenis' => 'success', 'judul' => 'Tersimpan', 'teks' => 'Jawaban PAPI Kostick lengkap dan tersimpan.', 'hasil' => ''];
+        }
+
+        if ($status === 'jawaban-direset') {
+            return ['jenis' => 'warning', 'judul' => 'Direset', 'teks' => 'Semua jawaban CFIT, EPPS, dan PAPI Kostick peserta ini dihapus.', 'hasil' => ''];
+        }
+
+        if ($status === 'cfit-direset') {
+            return ['jenis' => 'warning', 'judul' => 'Direset', 'teks' => 'Semua jawaban dan hasil CFIT peserta ini dihapus.', 'hasil' => ''];
+        }
+
         if ($status === 'cfit-hasil-tersimpan') {
             return ['jenis' => 'success', 'judul' => 'Tersimpan', 'teks' => 'Hasil CFIT berhasil disimpan.', 'hasil' => ''];
         }

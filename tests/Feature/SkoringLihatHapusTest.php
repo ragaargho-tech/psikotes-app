@@ -34,7 +34,7 @@ class SkoringLihatHapusTest extends TestCase
 
     private function peserta(string $status = TestParticipant::STATUS_DRAF): TestParticipant
     {
-        $sekolah = School::create(['nama' => 'SMA Dummy', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Dummy']);
         $siswa = Student::create([
             'school_id' => $sekolah->id,
             'nama' => 'Siswa Dummy',
@@ -63,9 +63,11 @@ class SkoringLihatHapusTest extends TestCase
     public function test_daftar_skor_menampilkan_tombol_lihat_ubah_dan_lepas_untuk_draf(): void
     {
         $peserta = $this->peserta();
+        $proyek = \App\Models\Project::create(['school_id' => $peserta->student->school_id, 'nama' => 'Proyek Lihat', 'alat_tes' => ['cfit', 'epps']]);
+        $peserta->student->update(['project_id' => $proyek->id]);
 
         $this->actingAs($this->operator())
-            ->get(route('skoring.index', ['sekolah' => $peserta->student->school_id]))
+            ->get(route('skoring.index', ['sekolah' => $peserta->student->school_id, 'projek' => $proyek->id]))
             ->assertOk()
             ->assertSee(route('skoring.lihat', $peserta))
             ->assertSee(route('skoring.edit', $peserta))

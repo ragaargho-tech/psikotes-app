@@ -40,7 +40,7 @@ class InstitusiDialogTest extends TestCase
     public function test_tambah_dan_ubah_membuka_dialog_otomatis(): void
     {
         $user = $this->operator();
-        $sekolah = School::create(['nama' => 'SMA Dummy', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Dummy']);
 
         $this->actingAs($user)->get(route('institusi.index', ['tambah' => 1]))
             ->assertOk()

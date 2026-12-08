@@ -72,35 +72,34 @@ class ImporInstitusiTest extends TestCase
             ->assertRedirect(route('institusi.index'))
             ->assertSessionHas('impor', fn ($h) => $h['dibaca'] === 2 && $h['ditambah'] === 2 && $h['dilewati'] === 0 && $h['galat'] === []);
 
-        $this->assertDatabaseHas('schools', ['nama' => 'SMA Impor Satu', 'jenis' => School::JENIS_SEKOLAH, 'alamat' => null]);
-        $this->assertDatabaseHas('schools', ['nama' => 'SMK Impor Dua', 'jenis' => School::JENIS_SEKOLAH]);
+        $this->assertDatabaseHas('schools', ['nama' => 'SMA Impor Satu', 'alamat' => null]);
+        $this->assertDatabaseHas('schools', ['nama' => 'SMK Impor Dua']);
     }
 
-    public function test_impor_membaca_alamat_dan_jenis_perorangan(): void
+    public function test_impor_membaca_alamat(): void
     {
         $berkas = $this->berkasExcel([
-            ['Nama Institusi', 'Jenis', 'Alamat'],
-            ['Budi Santoso', 'Perorangan', 'Jl. Contoh No. 5'],
+            ['Nama Institusi', 'Alamat'],
+            ['Budi Santoso', 'Jl. Contoh No. 5'],
         ]);
 
         $this->actingAs($this->pengguna())->post(route('institusi.impor'), ['berkas' => $berkas]);
 
         $this->assertDatabaseHas('schools', [
             'nama' => 'Budi Santoso',
-            'jenis' => School::JENIS_PERORANGAN,
             'alamat' => 'Jl. Contoh No. 5',
         ]);
     }
 
     public function test_impor_melewati_nama_ganda_tanpa_membedakan_huruf_dan_baris_tanpa_nama(): void
     {
-        School::create(['nama' => 'SMA Sudah Ada', 'jenis' => School::JENIS_SEKOLAH]);
+        School::create(['nama' => 'SMA Sudah Ada']);
 
         $berkas = $this->berkasExcel([
-            ['Nama Institusi', 'Jenis'],
-            ['sma sudah ada', 'Sekolah'],
-            ['', 'Sekolah'],
-            ['SMA Baru', 'Sekolah'],
+            ['Nama Institusi', 'Alamat'],
+            ['sma sudah ada', 'Jl. A'],
+            ['', 'Jl. B'],
+            ['SMA Baru', 'Jl. C'],
         ]);
 
         $this->actingAs($this->pengguna())
@@ -115,20 +114,6 @@ class ImporInstitusiTest extends TestCase
 
         $this->assertSame(1, School::where('nama', 'SMA Sudah Ada')->count());
         $this->assertDatabaseHas('schools', ['nama' => 'SMA Baru']);
-    }
-
-    public function test_impor_melewati_jenis_yang_tidak_dikenali(): void
-    {
-        $berkas = $this->berkasExcel([
-            ['Nama Institusi', 'Jenis'],
-            ['Institusi Jenis Salah', 'Universitas'],
-        ]);
-
-        $this->actingAs($this->pengguna())
-            ->post(route('institusi.impor'), ['berkas' => $berkas])
-            ->assertSessionHas('impor', fn ($h) => $h['ditambah'] === 0 && str_contains($h['galat'][0], 'jenis'));
-
-        $this->assertDatabaseMissing('schools', ['nama' => 'Institusi Jenis Salah']);
     }
 
     public function test_impor_menolak_berkas_tanpa_kolom_nama_institusi(): void
@@ -182,7 +167,7 @@ class ImporInstitusiTest extends TestCase
         file_put_contents($path, $respons->streamedContent());
         $sheet = (new \PhpOffice\PhpSpreadsheet\Reader\Xlsx())->load($path)->getActiveSheet();
 
-        $this->assertSame(['Nama Institusi', 'Jenis', 'Alamat'], array_values($sheet->rangeToArray('A1:C1', null, true, true, false)[0]));
+        $this->assertSame(['Nama Institusi', 'Alamat'], array_values($sheet->rangeToArray('A1:B1', null, true, true, false)[0]));
     }
 
     public function test_halaman_institusi_menampilkan_tombol_dan_dialog_impor(): void
@@ -198,7 +183,7 @@ class ImporInstitusiTest extends TestCase
     public function test_keterangan_jumlah_hasil_mengikuti_halaman_yang_sedang_dibuka(): void
     {
         for ($i = 1; $i <= 17; $i++) {
-            School::create(['nama' => sprintf('Institusi %02d', $i), 'jenis' => School::JENIS_SEKOLAH]);
+            School::create(['nama' => sprintf('Institusi %02d', $i)]);
         }
 
         $this->actingAs($this->pengguna())->get(route('institusi.index'))

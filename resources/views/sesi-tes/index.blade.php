@@ -34,6 +34,15 @@
                     </select>
                 </div>
                 <div>
+                    <label for="filter_projek" class="siswa-label">Nama projek</label>
+                    <select id="filter_projek" name="projek" class="siswa-input" @disabled($filterSekolah === null)>
+                        <option value="">Semua projek</option>
+                        @foreach ($daftarProjek as $item)
+                            <option value="{{ $item->id }}" @selected($filterProjek === $item->id)>{{ $item->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="filter_kelas" class="siswa-label">Pilih kelas</label>
                     <select id="filter_kelas" name="kelas" class="siswa-input" @disabled($filterSekolah === null)>
                         <option value="">Semua kelas</option>
@@ -41,15 +50,6 @@
                             <option value="{{ $item->id }}" data-sekolah="{{ $item->school_id }}" @selected($filterKelas === $item->id) @disabled($item->school_id !== $filterSekolah)>
                                 {{ $item->nama }}@if ($item->angkatan) (angkatan {{ $item->angkatan }})@endif
                             </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="filter_projek" class="siswa-label">Nama projek</label>
-                    <select id="filter_projek" name="projek" class="siswa-input" @disabled($filterSekolah === null)>
-                        <option value="">Semua projek</option>
-                        @foreach ($daftarProjek as $item)
-                            <option value="{{ $item->id }}" @selected($filterProjek === $item->id)>{{ $item->nama }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -29,7 +29,7 @@ class SkoringImporController extends Controller
     public function store(SimpanImporAlatRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $filter = $request->only(['jenis', 'sekolah', 'kelas']);
+        $filter = $request->only(['sekolah', 'kelas', 'projek']);
 
         if ($data['alat'] !== 'cfit') {
             return back()->withErrors(['alat' => 'Impor EPPS belum tersedia.'])->withInput();
@@ -51,8 +51,7 @@ class SkoringImporController extends Controller
             ->where('status', TestParticipant::STATUS_DRAF)
             ->whereHas('student', function ($q) use ($filter) {
                 $q->when($filter['sekolah'] ?? null, fn ($q, $v) => $q->where('school_id', $v))
-                    ->when($filter['kelas'] ?? null, fn ($q, $v) => $q->where('class_id', $v))
-                    ->when($filter['jenis'] ?? null, fn ($q, $v) => $q->whereHas('school', fn ($s) => $s->where('jenis', $v)));
+                    ->when($filter['kelas'] ?? null, fn ($q, $v) => $q->where('class_id', $v));
             })
             ->get();
 

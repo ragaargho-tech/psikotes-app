@@ -19,14 +19,16 @@
             })();
         </script>
 
+
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+
         @auth
             <style>
                 :root { --primary: {{ auth()->user()->accentColor() }}; }
+                :root[data-theme="dark"] { --primary: {{ auth()->user()->accentColorGelap() }}; }
                 :root, :root[data-theme="dark"] { --sidebar: {{ auth()->user()->sidebarColor() }}; }
             </style>
         @endauth
-
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body {{ $attributes }}>
         @include('partials.sidebar')

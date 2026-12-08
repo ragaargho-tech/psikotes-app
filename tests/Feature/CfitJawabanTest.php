@@ -22,7 +22,7 @@ class CfitJawabanTest extends TestCase
         $this->seed(RoleSeeder::class);
         $this->seed(CfitNormSeeder::class);
 
-        $sekolah = School::create(['nama' => 'SMK CFIT', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMK CFIT']);
         $siswa = Student::create(['school_id' => $sekolah->id, 'nama' => 'Siswa CFIT', 'jenis_kelamin' => 'L']);
         $sesi = TestSession::create(['school_id' => $sekolah->id, 'tanggal' => '2026-12-03']);
 

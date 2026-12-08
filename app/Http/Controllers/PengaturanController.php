@@ -13,20 +13,20 @@ class PengaturanController extends Controller
     {
         return view('pengaturan.warna', [
             'user' => $request->user(),
-            'aksen' => config('theme_colors.accent'),
-            'sidebar' => config('theme_colors.sidebar'),
+            'palet' => config('theme_colors.palet'),
+            'paletAktif' => $request->user()->paletAktif(),
         ]);
     }
 
+    /** Menyimpan palet pengguna. Dipanggil dari menu pengguna di topbar maupun dari halaman Pengaturan. */
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'warna_aksen' => ['required', Rule::in(array_keys(config('theme_colors.accent')))],
-            'warna_sidebar' => ['required', Rule::in(array_keys(config('theme_colors.sidebar')))],
+            'palet' => ['required', Rule::in(array_keys(config('theme_colors.palet')))],
         ]);
 
         $request->user()->update($data);
 
-        return redirect()->route('pengaturan.warna')->with('status', 'warna-tersimpan');
+        return redirect()->back()->with('status', 'warna-tersimpan');
     }
 }

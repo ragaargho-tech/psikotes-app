@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ReferenceDataSeeder::class,
             CfitNormSeeder::class,
+            PapiKamusSeeder::class,
             RoleSeeder::class,
             DummyUserSeeder::class,
             DummyEntrySeeder::class,

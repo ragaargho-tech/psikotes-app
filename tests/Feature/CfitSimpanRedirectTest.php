@@ -26,7 +26,7 @@ class CfitSimpanRedirectTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('operator');
 
-        $sekolah = School::create(['nama' => 'SMA Redirect', 'jenis' => School::JENIS_SEKOLAH]);
+        $sekolah = School::create(['nama' => 'SMA Redirect']);
         $siswa = Student::create([
             'school_id' => $sekolah->id,
             'nama' => 'Siswa Redirect',

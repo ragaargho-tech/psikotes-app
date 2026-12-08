@@ -92,10 +92,13 @@ class NormaTest extends TestCase
     {
         $this->skalaDanNormaDummy(NormCfit::SUMBER_RESMI);
 
-        $this->actingAs($this->pengguna())->get(route('pengaturan.norma.index'))
+        // Kartu CFIT resmi. Kartu PAPI (kamus belum lengkap) tetap sementara, jadi hanya satu "Norma sementara".
+        $html = $this->actingAs($this->pengguna())->get(route('pengaturan.norma.index'))
             ->assertOk()
             ->assertSee('Norma resmi')
-            ->assertDontSee('Norma sementara');
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, 'Norma sementara'));
     }
 
     public function test_daftar_menampilkan_belum_dimuat_bila_belum_ada_data(): void

@@ -16,6 +16,7 @@ use App\Http\Controllers\SkoringController;
 use App\Http\Controllers\SkoringCfitController;
 use App\Http\Controllers\SkoringImporController;
 use App\Http\Controllers\SkoringEppsController;
+use App\Http\Controllers\SkoringPapiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -86,11 +87,17 @@ Route::middleware(['auth', 'role:skorer|operator|admin'])->prefix('skoring')->na
     Route::get('/impor/template', [SkoringImporController::class, 'templateCfit'])->name('impor.template');
     Route::post('/impor', [SkoringImporController::class, 'store'])->name('impor');
     Route::get('/{participant}/epps', [SkoringEppsController::class, 'edit'])->name('epps');
+    Route::get('/{participant}/epps/panel', [SkoringEppsController::class, 'panel'])->name('epps.panel');
+    Route::get('/{participant}/papi', [SkoringPapiController::class, 'edit'])->name('papi');
+    Route::get('/{participant}/papi/panel', [SkoringPapiController::class, 'panel'])->name('papi.panel');
+    Route::put('/{participant}/papi', [SkoringPapiController::class, 'update'])->name('papi.simpan');
     Route::put('/{participant}/epps', [SkoringEppsController::class, 'update'])->name('epps.simpan');
     Route::get('/{participant}/cfit', [SkoringCfitController::class, 'edit'])->name('cfit');
     Route::put('/{participant}/cfit', [SkoringCfitController::class, 'update'])->name('cfit.simpan');
     Route::get('/{participant}/cfit/panel', [SkoringCfitController::class, 'panel'])->name('cfit.panel');
     Route::put('/{participant}/cfit/hasil', [SkoringCfitController::class, 'hasil'])->name('cfit.hasil');
+    Route::delete('/{participant}/cfit', [SkoringCfitController::class, 'reset'])->name('cfit.reset');
+    Route::delete('/{participant}/reset', [SkoringController::class, 'resetJawaban'])->name('reset');
     Route::delete('/{participant}', [SkoringController::class, 'hapus'])->name('hapus');
     Route::get('/{participant}', [SkoringController::class, 'edit'])->name('edit');
     Route::put('/{participant}', [SkoringController::class, 'update'])->name('update');
@@ -119,6 +126,7 @@ Route::middleware(['auth', 'role:admin|operator'])->group(function () {
     Route::get('/pengaturan/norma', [NormaController::class, 'index'])->name('pengaturan.norma.index');
     Route::get('/pengaturan/norma/{kode}', [NormaController::class, 'show'])->name('pengaturan.norma.show');
     Route::put('/pengaturan/norma/{kode}/kunci', [NormaController::class, 'simpanKunci'])->name('pengaturan.norma.kunci.simpan');
+    Route::put('/pengaturan/norma/papi/kamus', [NormaController::class, 'simpanKamusPapi'])->name('pengaturan.norma.papi.simpan');
 });
 
 // Pengaturan lab (data penutup laporan): admin dan kepala lab.

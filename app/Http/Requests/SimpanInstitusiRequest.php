@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\School;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +18,6 @@ class SimpanInstitusiRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:150', Rule::unique('schools', 'nama')->ignore($this->route('school'))],
             'alamat' => ['nullable', 'string', 'max:255'],
-            'jenis' => ['nullable', Rule::in(array_keys(School::JENIS))],
         ];
     }
 
@@ -39,7 +37,6 @@ class SimpanInstitusiRequest extends FormRequest
         return [
             'nama' => 'nama institusi',
             'alamat' => 'alamat',
-            'jenis' => 'jenis institusi',
         ];
     }
 }

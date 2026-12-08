@@ -31,7 +31,7 @@ class EppsJawabanTest extends TestCase
 
     private function peserta(?string $jenisKelamin = 'L', ?int $usiaTahun = 17, string $status = TestParticipant::STATUS_DRAF): TestParticipant
     {
-        $sekolah = School::create(['nama' => 'SMK Uji', 'jenis' => 'sekolah']);
+        $sekolah = School::create(['nama' => 'SMK Uji']);
         $kelas = ClassRoom::create(['school_id' => $sekolah->id, 'nama' => 'XI-A']);
         $siswa = Student::create([
             'school_id' => $sekolah->id,
@@ -162,10 +162,12 @@ class EppsJawabanTest extends TestCase
     {
         $this->participant = $this->peserta('L', 17);
         $sekolah = School::first();
+        $proyek = Project::create(['school_id' => $sekolah->id, 'nama' => 'Proyek Daftar', 'alat_tes' => ['epps']]);
+        $this->participant->student->update(['project_id' => $proyek->id]);
 
-        $this->actingAs($this->operator())->get(route('skoring.index', ['sekolah' => $sekolah->id]))
+        $this->actingAs($this->operator())->get(route('skoring.index', ['sekolah' => $sekolah->id, 'projek' => $proyek->id]))
             ->assertOk()
-            ->assertSee(route('skoring.epps', [$this->participant, 'sekolah' => $sekolah->id]), false);
+            ->assertSee('data-buka-epps="'.htmlspecialchars(route('skoring.epps.panel', [$this->participant, 'sekolah' => $sekolah->id, 'projek' => $proyek->id]), ENT_QUOTES).'"', false);
     }
 
     public function test_jawaban_lengkap_kembali_ke_daftar_skor_dengan_filter(): void
@@ -222,7 +224,7 @@ class EppsJawabanTest extends TestCase
         ]);
         $this->participant->student->update(['project_id' => $proyek->id]);
         $sekolah = School::first();
-        $daftar = route('skoring.index', ['sekolah' => $sekolah->id]);
+        $daftar = route('skoring.index', ['sekolah' => $sekolah->id, 'projek' => $proyek->id]);
 
         $this->actingAs($this->operator())->get($daftar)
             ->assertOk()
